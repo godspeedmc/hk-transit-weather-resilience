@@ -1,0 +1,60 @@
+name: HK Transit & Weather Live Ingestion (15-min Peak HKT)
+
+on:
+  schedule:
+    # Every 15 minutes from 07:00 to 22:45 HKT (23:00-14:45 UTC)
+    - cron: "*/15 23,0-14 * * *"
+  workflow_dispatch:
+    inputs:
+      run_transform:
+        description: "Rebuild DuckDB Gold tables after ingestion"
+        required: false
+        default: "true"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hk-live-ingestion
+  cancel-in-progress: false
+
+jobs:
+  ingest-hk-open-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install hk-resilience
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Poll live DATA.GOV.HK & HKO feeds
+        run: |
+          hk-resilience ingest --source all
+
+      - name: Refresh DuckDB Gold warehouse & Power BI exports
+        if: ${{ inputs.run_transform != 'false' }}
+        run: |
+          hk-resilience transform
+          hk-resilience export-pbi
+
+      - name: Commit partitioned live snapshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw/dt=*
+          if git diff --cached --quiet; then
+            echo "No new snapshot rows to commit."
+          else
+            git commit -m "chore(ingest): append live HK transit & weather snapshot [skip ci]"
+            git push
+          fi

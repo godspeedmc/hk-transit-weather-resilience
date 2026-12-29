@@ -1,0 +1,115 @@
+{
+  "type": "FeatureCollection",
+  "name": "hk_18_districts",
+  "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "CW",
+      "properties": { "district_code": "CW", "district_name_en": "Central and Western", "district_name_tc": "中西區", "region": "HKI" },
+      "geometry": { "type": "Polygon", "coordinates": [[[114.117,22.287],[114.132,22.290],[114.150,22.289],[114.166,22.283],[114.166,22.271],[114.148,22.266],[114.129,22.268],[114.117,22.277],[114.117,22.287]]] }
+    },
+    {
+      "type": "Feature",
+      "id": "WC",
+      "properties": { "district_code": "WC", "district_name_en": "Wan Chai", "district_name_tc": "灣仔區", "region": "HKI" },
+      "geometry": { "type": "Polygon", "coordinates": [[[114.166,22.283],[114.180,22.286],[114.194,22.289],[114.196,22.273],[114.186,22.262],[114.166,22.266],[114.166,22.283]]] }
+    },
+    {
+      "type": "Feature",
+      "id": "EA",
+      "properties": { "district_code": "EA", "district_name_en": "Eastern", "district_name_tc": "東區", "region": "HKI" },
+      "geometry": { "type": "Polygon", "coordinates": [[[114.194,22.289],[114.212,22.294],[114.234,22.286],[114.254,22.267],[114.250,22.256],[114.228,22.256],[114.205,22.265],[114.196,22.273],[114.194,22.289]]] }
+    },
+    {
+      "type": "Feature",
+      "id": "SO",
+      "properties": { "district_code": "SO", "district_name_en": "Southern", "district_name_tc": "南區", "region": "HKI" },
+      "geometry": { "type": "Polygon", "coordinates": [[[114.129,22.268],[114.148,22.266],[114.166,22.266],[114.186,22.262],[114.205,22.265],[114.228,22.256],[114.250,22.256],[114.256,22.226],[114.235,22.205],[114.205,22.215],[114.172,22.228],[114.146,22.238],[114.127,22.255],[114.129,22.268]]] }
+    },
+    {
+      "type": "Feature",
+      "id": "YTM",
+      "properties": { "district_code": "YTM", "district_name_en": "Yau Tsim Mong", "district_name_tc": "油尖旺區", "region": "KLN" },
+      "geometry": { "type": "Polygon", "coordinates": [[[114.155,22.302],[114.160,22.323],[114.176,22.325],[114.182,22.304],[114.176,22.294],[114.162,22.296],[114.155,22.302]]] }
+    },
+    {
+      "type": "Feature",
+      "id": "SSP",
+      "properties": { "district_code": "SSP", "district_name_en": "Sham Shui Po", "district_name_tc": "深水埗區", "region": "KLN" },
+      "geometry": { "type": "Polygon", "coordinates": [[[114.132,22.337],[114.152,22.345],[114.175,22.342],[114.176,22.325],[114.160,22.323],[114.148,22.322],[114.132,22.337]]] }
+    },
+    {
+      "type": "Feature",
+      "id": "KC",
+      "properties": { "district_code": "KC", "district_name_en": "Kowloon City", "district_name_tc": "九龍城區", "region": "KLN" },
+      "geometry": { "type": "Polygon", "coordinates": [[[114.175,22.342],[114.190,22.342],[114.205,22.328],[114.212,22.313],[114.195,22.301],[114.182,22.304],[114.176,22.325],[114.175,22.342]]] }
+    },
+    {
+      "type": "Feature",
+      "id": "WTS",
+      "properties": { "district_code": "WTS", "district_name_en": "Wong Tai Sin", "district_name_tc": "黃大仙區", "region": "KLN" },
+      "geometry": { "type": "Polygon", "coordinates": [[[114.175,22.342],[114.185,22.357],[114.212,22.355],[114.222,22.338],[114.205,22.328],[114.190,22.342],[114.175,22.342]]] }
+    },
+    {
+      "type": "Feature",
+      "id": "KT",
+      "properties": { "district_code": "KT", "district_name_en": "Kwun Tong", "district_name_tc": "觀塘區", "region": "KLN" },
+      "geometry": { "type": "Polygon", "coordinates": [[[114.205,22.328],[114.222,22.338],[114.238,22.328],[114.245,22.301],[114.235,22.290],[114.218,22.302],[114.212,22.313],[114.205,22.328]]] }
+    },
+    {
+      "type": "Feature",
+      "id": "KWT",
+      "properties": { "district_code": "KWT", "district_name_en": "Kwai Tsing", "district_name_tc": "葵青區", "region": "NT" },
+      "geometry": { "type": "Polygon", "coordinates": [[[114.084,22.348],[114.106,22.364],[114.142,22.366],[114.152,22.345],[114.132,22.337],[114.112,22.330],[114.088,22.334],[114.084,22.348]]] }
+    },
+    {
+      "type": "Feature",
+      "id": "TW",
+      "properties": { "district_code": "TW", "district_name_en": "Tsuen Wan", "district_name_tc": "荃灣區", "region": "NT" },
+      "geometry": { "type": "Polygon", "coordinates": [[[114.036,22.368],[114.060,22.398],[114.122,22.408],[114.152,22.382],[114.142,22.366],[114.106,22.364],[114.084,22.348],[114.045,22.356],[114.036,22.368]]] }
+    },
+    {
+      "type": "Feature",
+      "id": "TM",
+      "properties": { "district_code": "TM", "district_name_en": "Tuen Mun", "district_name_tc": "屯門區", "region": "NT" },
+      "geometry": { "type": "Polygon", "coordinates": [[[113.902,22.392],[113.928,22.426],[113.988,22.428],[114.036,22.398],[114.036,22.368],[113.992,22.362],[113.938,22.366],[113.902,22.392]]] }
+    },
+    {
+      "type": "Feature",
+      "id": "YL",
+      "properties": { "district_code": "YL", "district_name_en": "Yuen Long", "district_name_tc": "元朗區", "region": "NT" },
+      "geometry": { "type": "Polygon", "coordinates": [[[113.928,22.426],[113.972,22.478],[114.045,22.515],[114.105,22.502],[114.115,22.448],[114.122,22.408],[114.060,22.398],[114.036,22.398],[113.988,22.428],[113.928,22.426]]] }
+    },
+    {
+      "type": "Feature",
+      "id": "NO",
+      "properties": { "district_code": "NO", "district_name_en": "North", "district_name_tc": "北區", "region": "NT" },
+      "geometry": { "type": "Polygon", "coordinates": [[[114.080,22.512],[114.125,22.555],[114.215,22.552],[114.275,22.532],[114.250,22.488],[114.180,22.472],[114.115,22.472],[114.105,22.502],[114.080,22.512]]] }
+    },
+    {
+      "type": "Feature",
+      "id": "TP",
+      "properties": { "district_code": "TP", "district_name_en": "Tai Po", "district_name_tc": "大埔區", "region": "NT" },
+      "geometry": { "type": "Polygon", "coordinates": [[[114.115,22.472],[114.180,22.472],[114.250,22.488],[114.310,22.475],[114.320,22.442],[114.245,22.426],[114.175,22.418],[114.122,22.408],[114.115,22.448],[114.115,22.472]]] }
+    },
+    {
+      "type": "Feature",
+      "id": "ST",
+      "properties": { "district_code": "ST", "district_name_en": "Sha Tin", "district_name_tc": "沙田區", "region": "NT" },
+      "geometry": { "type": "Polygon", "coordinates": [[[114.152,22.382],[114.175,22.418],[114.238,22.426],[114.252,22.392],[114.222,22.355],[114.185,22.357],[114.152,22.355],[114.152,22.382]]] }
+    },
+    {
+      "type": "Feature",
+      "id": "SK",
+      "properties": { "district_code": "SK", "district_name_en": "Sai Kung", "district_name_tc": "西貢區", "region": "NT" },
+      "geometry": { "type": "Polygon", "coordinates": [[[114.222,22.355],[114.252,22.392],[114.320,22.435],[114.385,22.405],[114.375,22.338],[114.310,22.278],[114.258,22.274],[114.245,22.301],[114.238,22.328],[114.222,22.355]]] }
+    },
+    {
+      "type": "Feature",
+      "id": "IS",
+      "properties": { "district_code": "IS", "district_name_en": "Islands", "district_name_tc": "離島區", "region": "NT" },
+      "geometry": { "type": "Polygon", "coordinates": [[[113.835,22.238],[113.875,22.312],[113.942,22.325],[114.038,22.336],[114.060,22.290],[114.042,22.225],[113.965,22.198],[113.860,22.205],[113.835,22.238]]] }
+    }
+  ]
+}

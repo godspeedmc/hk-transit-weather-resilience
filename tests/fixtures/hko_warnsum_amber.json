@@ -1,0 +1,17 @@
+{
+  "WRAIN": {
+    "name": "Rainstorm Warning Signal",
+    "code": "WRAINA",
+    "type": "Amber",
+    "actionCode": "ISSUE",
+    "issueTime": "2026-08-14T17:40:00+08:00",
+    "updateTime": "2026-08-14T17:40:00+08:00"
+  },
+  "WTS": {
+    "name": "Thunderstorm Warning",
+    "code": "WTS",
+    "actionCode": "EXTEND",
+    "issueTime": "2026-08-14T16:30:00+08:00",
+    "updateTime": "2026-08-14T18:00:00+08:00"
+  }
+}

@@ -1,0 +1,891 @@
+# Hong Kong Transit & Weather Resilience Index — Geospatial Network Topology & Watchlist
+# Attribution: Public open data from Transport Department (DATA.GOV.HK), KMB/LWB, Citybus, and HKO.
+
+timezone: "Asia/Hong_Kong"
+snapshot_interval_minutes: 15
+peak_hours_hkt:
+  start: 7
+  end: 22
+
+api_endpoints:
+  td_irn_avg_speed_xml: "https://resource.data.one.gov.hk/td/traffic-detectors/irnAvgSpeed-all.xml"
+  td_speedmap_xml: "https://resource.data.one.gov.hk/td/speedmap.xml"
+  td_city_dashboard_json: "https://static.data.gov.hk/opendata/dataset/traffic-speed/traffic-speed-info.json"
+  td_special_traffic_news_xml: "https://resource.data.one.gov.hk/td/en/specialtrafficnews.xml"
+  kmb_route_eta_template: "https://data.etabus.gov.hk/v1/transport/kmb/route-eta/{route}/{service_type}"
+  ctb_stop_eta_template: "https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/{stop_id}/{route}"
+  hko_rhrread_json: "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=en"
+  hko_warnsum_json: "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=en"
+  hko_hourly_rainfall_json: "https://data.weather.gov.hk/weatherAPI/opendata/hourlyRainfall.php?lang=en"
+
+districts:
+  - code: "CW"
+    name_en: "Central and Western"
+    name_tc: "中西區"
+    region: "HKI"
+    lat: 22.2860
+    lon: 114.1501
+    hko_aliases: ["Central & Western District", "Central and Western", "Central & Western"]
+  - code: "WC"
+    name_en: "Wan Chai"
+    name_tc: "灣仔區"
+    region: "HKI"
+    lat: 22.2770
+    lon: 114.1780
+    hko_aliases: ["Wan Chai", "Wan Chai District"]
+  - code: "EA"
+    name_en: "Eastern"
+    name_tc: "東區"
+    region: "HKI"
+    lat: 22.2841
+    lon: 114.2241
+    hko_aliases: ["Eastern District", "Eastern"]
+  - code: "SO"
+    name_en: "Southern"
+    name_tc: "南區"
+    region: "HKI"
+    lat: 22.2473
+    lon: 114.1588
+    hko_aliases: ["Southern District", "Southern"]
+  - code: "YTM"
+    name_en: "Yau Tsim Mong"
+    name_tc: "油尖旺區"
+    region: "KLN"
+    lat: 22.3116
+    lon: 114.1707
+    hko_aliases: ["Yau Tsim Mong", "Yau Tsim Mong District"]
+  - code: "SSP"
+    name_en: "Sham Shui Po"
+    name_tc: "深水埗區"
+    region: "KLN"
+    lat: 22.3307
+    lon: 114.1622
+    hko_aliases: ["Sham Shui Po", "Sham Shui Po District"]
+  - code: "KC"
+    name_en: "Kowloon City"
+    name_tc: "九龍城區"
+    region: "KLN"
+    lat: 22.3282
+    lon: 114.1916
+    hko_aliases: ["Kowloon City", "Kowloon City District"]
+  - code: "WTS"
+    name_en: "Wong Tai Sin"
+    name_tc: "黃大仙區"
+    region: "KLN"
+    lat: 22.3419
+    lon: 114.1938
+    hko_aliases: ["Wong Tai Sin", "Wong Tai Sin District"]
+  - code: "KT"
+    name_en: "Kwun Tong"
+    name_tc: "觀塘區"
+    region: "KLN"
+    lat: 22.3133
+    lon: 114.2258
+    hko_aliases: ["Kwun Tong", "Kwun Tong District"]
+  - code: "KWT"
+    name_en: "Kwai Tsing"
+    name_tc: "葵青區"
+    region: "NT"
+    lat: 22.3549
+    lon: 114.1261
+    hko_aliases: ["Kwai Tsing", "Kwai Tsing District"]
+  - code: "TW"
+    name_en: "Tsuen Wan"
+    name_tc: "荃灣區"
+    region: "NT"
+    lat: 22.3713
+    lon: 114.1141
+    hko_aliases: ["Tsuen Wan", "Tsuen Wan District"]
+  - code: "TM"
+    name_en: "Tuen Mun"
+    name_tc: "屯門區"
+    region: "NT"
+    lat: 22.3908
+    lon: 113.9725
+    hko_aliases: ["Tuen Mun", "Tuen Mun District"]
+  - code: "YL"
+    name_en: "Yuen Long"
+    name_tc: "元朗區"
+    region: "NT"
+    lat: 22.4445
+    lon: 114.0222
+    hko_aliases: ["Yuen Long", "Yuen Long District"]
+  - code: "NO"
+    name_en: "North"
+    name_tc: "北區"
+    region: "NT"
+    lat: 22.4947
+    lon: 114.1381
+    hko_aliases: ["North District", "North"]
+  - code: "TP"
+    name_en: "Tai Po"
+    name_tc: "大埔區"
+    region: "NT"
+    lat: 22.4508
+    lon: 114.1642
+    hko_aliases: ["Tai Po", "Tai Po District"]
+  - code: "ST"
+    name_en: "Sha Tin"
+    name_tc: "沙田區"
+    region: "NT"
+    lat: 22.3871
+    lon: 114.1953
+    hko_aliases: ["Sha Tin", "Sha Tin District"]
+  - code: "SK"
+    name_en: "Sai Kung"
+    name_tc: "西貢區"
+    region: "NT"
+    lat: 22.3814
+    lon: 114.2705
+    hko_aliases: ["Sai Kung", "Sai Kung District"]
+  - code: "IS"
+    name_en: "Islands"
+    name_tc: "離島區"
+    region: "NT"
+    lat: 22.2628
+    lon: 113.9461
+    hko_aliases: ["Islands District", "Islands"]
+
+# 36 Strategic Road Links spanning all 18 districts, 3 harbour crossings, and key logistics arteries
+corridors:
+  # Cross-Harbour Tunnels
+  - link_id: "CHT_SB"
+    td_segment_ids: ["10101", "780-4650"]
+    corridor_group: "Cross-Harbour Tunnel"
+    name: "Cross-Harbour Tunnel (Hung Hom -> Causeway Bay)"
+    district_code: "KC"
+    region: "KLN"
+    road_type: "TUNNEL"
+    direction: "SB"
+    length_km: 2.2
+    free_flow_kmh: 58.0
+    rain_sensitivity: 1.35
+    is_cross_harbour: true
+  - link_id: "CHT_NB"
+    td_segment_ids: ["10102", "4650-780"]
+    corridor_group: "Cross-Harbour Tunnel"
+    name: "Cross-Harbour Tunnel (Causeway Bay -> Hung Hom)"
+    district_code: "WC"
+    region: "HKI"
+    road_type: "TUNNEL"
+    direction: "NB"
+    length_km: 2.2
+    free_flow_kmh: 58.0
+    rain_sensitivity: 1.32
+    is_cross_harbour: true
+  - link_id: "EHC_SB"
+    td_segment_ids: ["10201", "810-4670"]
+    corridor_group: "Eastern Harbour Crossing"
+    name: "Eastern Harbour Crossing (Lam Tin -> Quarry Bay)"
+    district_code: "KT"
+    region: "KLN"
+    road_type: "TUNNEL"
+    direction: "SB"
+    length_km: 2.6
+    free_flow_kmh: 64.0
+    rain_sensitivity: 1.25
+    is_cross_harbour: true
+  - link_id: "EHC_NB"
+    td_segment_ids: ["10202", "4670-810"]
+    corridor_group: "Eastern Harbour Crossing"
+    name: "Eastern Harbour Crossing (Quarry Bay -> Lam Tin)"
+    district_code: "EA"
+    region: "HKI"
+    road_type: "TUNNEL"
+    direction: "NB"
+    length_km: 2.6
+    free_flow_kmh: 64.0
+    rain_sensitivity: 1.22
+    is_cross_harbour: true
+  - link_id: "WHC_SB"
+    td_segment_ids: ["10301", "830-4690"]
+    corridor_group: "Western Harbour Crossing"
+    name: "Western Harbour Crossing (West Kowloon -> Sai Ying Pun)"
+    district_code: "YTM"
+    region: "KLN"
+    road_type: "TUNNEL"
+    direction: "SB"
+    length_km: 2.4
+    free_flow_kmh: 72.0
+    rain_sensitivity: 1.15
+    is_cross_harbour: true
+  - link_id: "WHC_NB"
+    td_segment_ids: ["10302", "4690-830"]
+    corridor_group: "Western Harbour Crossing"
+    name: "Western Harbour Crossing (Sai Ying Pun -> West Kowloon)"
+    district_code: "CW"
+    region: "HKI"
+    road_type: "TUNNEL"
+    direction: "NB"
+    length_km: 2.4
+    free_flow_kmh: 72.0
+    rain_sensitivity: 1.14
+    is_cross_harbour: true
+
+  # New Territories East & North Spine (Tolo Highway -> Tunnels)
+  - link_id: "FANLING_HWY_SB"
+    td_segment_ids: ["20101"]
+    corridor_group: "Fanling Highway"
+    name: "Fanling Highway (Sheung Shui -> Tai Po)"
+    district_code: "NO"
+    region: "NT"
+    road_type: "EXPRESSWAY"
+    direction: "SB"
+    length_km: 7.4
+    free_flow_kmh: 92.0
+    rain_sensitivity: 1.18
+    is_cross_harbour: false
+  - link_id: "TOLO_TP_SB"
+    td_segment_ids: ["20201"]
+    corridor_group: "Tolo Highway"
+    name: "Tolo Highway (Tai Po -> Science Park)"
+    district_code: "TP"
+    region: "NT"
+    road_type: "EXPRESSWAY"
+    direction: "SB"
+    length_km: 6.2
+    free_flow_kmh: 95.0
+    rain_sensitivity: 1.38
+    is_cross_harbour: false
+  - link_id: "TOLO_ST_SB"
+    td_segment_ids: ["20202"]
+    corridor_group: "Tolo Highway"
+    name: "Tolo Highway (Science Park -> Sha Tin)"
+    district_code: "ST"
+    region: "NT"
+    road_type: "EXPRESSWAY"
+    direction: "SB"
+    length_km: 5.5
+    free_flow_kmh: 90.0
+    rain_sensitivity: 1.40
+    is_cross_harbour: false
+  - link_id: "TOLO_ST_NB"
+    td_segment_ids: ["20203"]
+    corridor_group: "Tolo Highway"
+    name: "Tolo Highway (Sha Tin -> Tai Po)"
+    district_code: "ST"
+    region: "NT"
+    road_type: "EXPRESSWAY"
+    direction: "NB"
+    length_km: 5.5
+    free_flow_kmh: 92.0
+    rain_sensitivity: 1.28
+    is_cross_harbour: false
+  - link_id: "LION_ROCK_SB"
+    td_segment_ids: ["20301"]
+    corridor_group: "Lion Rock Tunnel"
+    name: "Lion Rock Tunnel (Sha Tin -> Kowloon Tong)"
+    district_code: "ST"
+    region: "NT"
+    road_type: "TUNNEL"
+    direction: "SB"
+    length_km: 3.1
+    free_flow_kmh: 66.0
+    rain_sensitivity: 1.34
+    is_cross_harbour: false
+  - link_id: "LION_ROCK_NB"
+    td_segment_ids: ["20302"]
+    corridor_group: "Lion Rock Tunnel"
+    name: "Lion Rock Tunnel (Kowloon Tong -> Sha Tin)"
+    district_code: "WTS"
+    region: "KLN"
+    road_type: "TUNNEL"
+    direction: "NB"
+    length_km: 3.1
+    free_flow_kmh: 66.0
+    rain_sensitivity: 1.26
+    is_cross_harbour: false
+  - link_id: "TATES_CAIRN_SB"
+    td_segment_ids: ["20401"]
+    corridor_group: "Tate's Cairn Tunnel"
+    name: "Tate's Cairn Tunnel (Siu Lek Yuen -> Diamond Hill)"
+    district_code: "ST"
+    region: "NT"
+    road_type: "TUNNEL"
+    direction: "SB"
+    length_km: 4.3
+    free_flow_kmh: 72.0
+    rain_sensitivity: 1.30
+    is_cross_harbour: false
+  - link_id: "TATES_CAIRN_NB"
+    td_segment_ids: ["20402"]
+    corridor_group: "Tate's Cairn Tunnel"
+    name: "Tate's Cairn Tunnel (Diamond Hill -> Siu Lek Yuen)"
+    district_code: "WTS"
+    region: "KLN"
+    road_type: "TUNNEL"
+    direction: "NB"
+    length_km: 4.3
+    free_flow_kmh: 72.0
+    rain_sensitivity: 1.22
+    is_cross_harbour: false
+  - link_id: "TSING_SHA_SB"
+    td_segment_ids: ["20501"]
+    corridor_group: "Tsing Sha Highway"
+    name: "Tsing Sha Highway / Eagle's Nest Tunnel (Sha Tin -> Cheung Sha Wan)"
+    district_code: "SSP"
+    region: "KLN"
+    road_type: "EXPRESSWAY"
+    direction: "SB"
+    length_km: 5.8
+    free_flow_kmh: 78.0
+    rain_sensitivity: 1.15
+    is_cross_harbour: false
+
+  # New Territories West & Airport Cargo Spine
+  - link_id: "SAN_TIN_HWY_SB"
+    td_segment_ids: ["30101"]
+    corridor_group: "San Tin Highway"
+    name: "San Tin Highway (Lok Ma Chau -> Yuen Long)"
+    district_code: "YL"
+    region: "NT"
+    road_type: "EXPRESSWAY"
+    direction: "SB"
+    length_km: 6.5
+    free_flow_kmh: 92.0
+    rain_sensitivity: 1.22
+    is_cross_harbour: false
+  - link_id: "TAI_LAM_TUN_SB"
+    td_segment_ids: ["30201"]
+    corridor_group: "Tai Lam Tunnel"
+    name: "Tai Lam Tunnel (Pat Heung -> Ting Kau)"
+    district_code: "YL"
+    region: "NT"
+    road_type: "TUNNEL"
+    direction: "SB"
+    length_km: 4.2
+    free_flow_kmh: 78.0
+    rain_sensitivity: 1.16
+    is_cross_harbour: false
+  - link_id: "TUEN_MUN_RD_EB"
+    td_segment_ids: ["30301"]
+    corridor_group: "Tuen Mun Road"
+    name: "Tuen Mun Road (Tuen Mun -> Tsuen Wan)"
+    district_code: "TM"
+    region: "NT"
+    road_type: "EXPRESSWAY"
+    direction: "EB"
+    length_km: 9.8
+    free_flow_kmh: 76.0
+    rain_sensitivity: 1.45
+    is_cross_harbour: false
+  - link_id: "TUEN_MUN_RD_WB"
+    td_segment_ids: ["30302"]
+    corridor_group: "Tuen Mun Road"
+    name: "Tuen Mun Road (Tsuen Wan -> Tuen Mun)"
+    district_code: "TW"
+    region: "NT"
+    road_type: "EXPRESSWAY"
+    direction: "WB"
+    length_km: 9.8
+    free_flow_kmh: 76.0
+    rain_sensitivity: 1.36
+    is_cross_harbour: false
+  - link_id: "TSUEN_WAN_RD_SB"
+    td_segment_ids: ["30401"]
+    corridor_group: "Tsuen Wan Road"
+    name: "Tsuen Wan Road (Tsuen Wan -> Kwai Chung)"
+    district_code: "TW"
+    region: "NT"
+    road_type: "EXPRESSWAY"
+    direction: "SB"
+    length_km: 4.5
+    free_flow_kmh: 72.0
+    rain_sensitivity: 1.30
+    is_cross_harbour: false
+  - link_id: "KWAI_CHUNG_RD_SB"
+    td_segment_ids: ["30501"]
+    corridor_group: "Kwai Chung Road"
+    name: "Kwai Chung Road / Container Port Rd South"
+    district_code: "KWT"
+    region: "NT"
+    road_type: "MAJOR_ROAD"
+    direction: "SB"
+    length_km: 3.8
+    free_flow_kmh: 62.0
+    rain_sensitivity: 1.32
+    is_cross_harbour: false
+  - link_id: "NORTH_LANTAU_EB"
+    td_segment_ids: ["30601"]
+    corridor_group: "North Lantau Highway"
+    name: "North Lantau Highway & Tsing Ma Bridge (HKIA -> Tsing Yi)"
+    district_code: "IS"
+    region: "NT"
+    road_type: "EXPRESSWAY"
+    direction: "EB"
+    length_km: 14.5
+    free_flow_kmh: 102.0
+    rain_sensitivity: 1.38
+    is_cross_harbour: false
+  - link_id: "NORTH_LANTAU_WB"
+    td_segment_ids: ["30602"]
+    corridor_group: "North Lantau Highway"
+    name: "North Lantau Highway & Tsing Ma Bridge (Tsing Yi -> HKIA)"
+    district_code: "KWT"
+    region: "NT"
+    road_type: "EXPRESSWAY"
+    direction: "WB"
+    length_km: 14.5
+    free_flow_kmh: 102.0
+    rain_sensitivity: 1.35
+    is_cross_harbour: false
+
+  # Kowloon Arterials & Industrial Corridors
+  - link_id: "WEST_KLN_HWY_SB"
+    td_segment_ids: ["40101"]
+    corridor_group: "West Kowloon Highway"
+    name: "West Kowloon Highway (Mei Foo -> WHC Plaza)"
+    district_code: "SSP"
+    region: "KLN"
+    road_type: "EXPRESSWAY"
+    direction: "SB"
+    length_km: 4.9
+    free_flow_kmh: 88.0
+    rain_sensitivity: 1.20
+    is_cross_harbour: false
+  - link_id: "LUNG_CHEUNG_EB"
+    td_segment_ids: ["40201"]
+    corridor_group: "Lung Cheung Road"
+    name: "Lung Cheung Road (Kowloon Tong -> Kwun Tong)"
+    district_code: "WTS"
+    region: "KLN"
+    road_type: "MAJOR_ROAD"
+    direction: "EB"
+    length_km: 5.2
+    free_flow_kmh: 64.0
+    rain_sensitivity: 1.35
+    is_cross_harbour: false
+  - link_id: "LUNG_CHEUNG_WB"
+    td_segment_ids: ["40202"]
+    corridor_group: "Lung Cheung Road"
+    name: "Lung Cheung Road (Diamond Hill -> Tai Wo Ping)"
+    district_code: "WTS"
+    region: "KLN"
+    road_type: "MAJOR_ROAD"
+    direction: "WB"
+    length_km: 5.2
+    free_flow_kmh: 64.0
+    rain_sensitivity: 1.32
+    is_cross_harbour: false
+  - link_id: "PRINCESS_MARG_SB"
+    td_segment_ids: ["40301"]
+    corridor_group: "Princess Margaret Road"
+    name: "Princess Margaret Road & Waterloo Rd (Kowloon Tong -> CHT)"
+    district_code: "KC"
+    region: "KLN"
+    road_type: "MAJOR_ROAD"
+    direction: "SB"
+    length_km: 3.6
+    free_flow_kmh: 56.0
+    rain_sensitivity: 1.36
+    is_cross_harbour: false
+  - link_id: "NATHAN_RD_SB"
+    td_segment_ids: ["40401"]
+    corridor_group: "Nathan Road"
+    name: "Nathan Road / Chatham Rd South (Mong Kok -> Tsim Sha Tsui)"
+    district_code: "YTM"
+    region: "KLN"
+    road_type: "MAJOR_ROAD"
+    direction: "SB"
+    length_km: 3.1
+    free_flow_kmh: 36.0
+    rain_sensitivity: 1.28
+    is_cross_harbour: false
+  - link_id: "KWUN_TONG_BYP_EB"
+    td_segment_ids: ["40501"]
+    corridor_group: "Kwun Tong Bypass"
+    name: "Kwun Tong Bypass (Kai Tak -> Lam Tin / EHC)"
+    district_code: "KT"
+    region: "KLN"
+    road_type: "EXPRESSWAY"
+    direction: "EB"
+    length_km: 4.8
+    free_flow_kmh: 74.0
+    rain_sensitivity: 1.38
+    is_cross_harbour: false
+  - link_id: "KWUN_TONG_RD_WB"
+    td_segment_ids: ["40502"]
+    corridor_group: "Kwun Tong Road"
+    name: "Kwun Tong Road (Kwun Tong -> Kowloon Bay)"
+    district_code: "KT"
+    region: "KLN"
+    road_type: "MAJOR_ROAD"
+    direction: "WB"
+    length_km: 3.4
+    free_flow_kmh: 44.0
+    rain_sensitivity: 1.34
+    is_cross_harbour: false
+  - link_id: "TKO_TUN_WB"
+    td_segment_ids: ["40601"]
+    corridor_group: "Tseung Kwan O Tunnel"
+    name: "Tseung Kwan O Tunnel & Cross Bay Link (TKO -> Kwun Tong)"
+    district_code: "SK"
+    region: "NT"
+    road_type: "TUNNEL"
+    direction: "WB"
+    length_km: 4.6
+    free_flow_kmh: 70.0
+    rain_sensitivity: 1.30
+    is_cross_harbour: false
+
+  # Hong Kong Island Expressways & CBD Arterials
+  - link_id: "CONNAUGHT_RD_EB"
+    td_segment_ids: ["50101"]
+    corridor_group: "Connaught Road Central"
+    name: "Connaught Road Central & Harcourt Rd (Sheung Wan -> Admiralty)"
+    district_code: "CW"
+    region: "HKI"
+    road_type: "MAJOR_ROAD"
+    direction: "EB"
+    length_km: 2.9
+    free_flow_kmh: 46.0
+    rain_sensitivity: 1.35
+    is_cross_harbour: false
+  - link_id: "GLOUCESTER_RD_EB"
+    td_segment_ids: ["50201"]
+    corridor_group: "Gloucester Road"
+    name: "Gloucester Road (Wan Chai -> Causeway Bay / CHT)"
+    district_code: "WC"
+    region: "HKI"
+    road_type: "MAJOR_ROAD"
+    direction: "EB"
+    length_km: 2.6
+    free_flow_kmh: 48.0
+    rain_sensitivity: 1.40
+    is_cross_harbour: false
+  - link_id: "IEC_WB"
+    td_segment_ids: ["50301"]
+    corridor_group: "Island Eastern Corridor"
+    name: "Island Eastern Corridor (Chai Wan -> Causeway Bay)"
+    district_code: "EA"
+    region: "HKI"
+    road_type: "EXPRESSWAY"
+    direction: "WB"
+    length_km: 7.2
+    free_flow_kmh: 78.0
+    rain_sensitivity: 1.28
+    is_cross_harbour: false
+  - link_id: "IEC_EB"
+    td_segment_ids: ["50302"]
+    corridor_group: "Island Eastern Corridor"
+    name: "Island Eastern Corridor (Causeway Bay -> Quarry Bay / Chai Wan)"
+    district_code: "EA"
+    region: "HKI"
+    road_type: "EXPRESSWAY"
+    direction: "EB"
+    length_km: 7.2
+    free_flow_kmh: 78.0
+    rain_sensitivity: 1.24
+    is_cross_harbour: false
+  - link_id: "ABERDEEN_TUN_NB"
+    td_segment_ids: ["50401"]
+    corridor_group: "Aberdeen Tunnel"
+    name: "Aberdeen Tunnel (Wong Chuk Hang -> Happy Valley / Wan Chai)"
+    district_code: "SO"
+    region: "HKI"
+    road_type: "TUNNEL"
+    direction: "NB"
+    length_km: 3.4
+    free_flow_kmh: 64.0
+    rain_sensitivity: 1.32
+    is_cross_harbour: false
+
+# Directed Upstream -> Downstream Corridor Spillover Graph (powers SQL lag joins & SHAP spillover)
+corridor_edges:
+  - upstream: "FANLING_HWY_SB"
+    downstream: "TOLO_TP_SB"
+    weight: 0.70
+  - upstream: "TOLO_TP_SB"
+    downstream: "TOLO_ST_SB"
+    weight: 0.85
+  - upstream: "TOLO_ST_SB"
+    downstream: "LION_ROCK_SB"
+    weight: 0.82
+  - upstream: "TOLO_ST_SB"
+    downstream: "TATES_CAIRN_SB"
+    weight: 0.78
+  - upstream: "LION_ROCK_SB"
+    downstream: "PRINCESS_MARG_SB"
+    weight: 0.85
+  - upstream: "LION_ROCK_SB"
+    downstream: "LUNG_CHEUNG_EB"
+    weight: 0.65
+  - upstream: "TATES_CAIRN_SB"
+    downstream: "KWUN_TONG_BYP_EB"
+    weight: 0.80
+  - upstream: "TATES_CAIRN_SB"
+    downstream: "LUNG_CHEUNG_WB"
+    weight: 0.62
+  - upstream: "TKO_TUN_WB"
+    downstream: "KWUN_TONG_BYP_EB"
+    weight: 0.75
+  - upstream: "TKO_TUN_WB"
+    downstream: "KWUN_TONG_RD_WB"
+    weight: 0.72
+  - upstream: "KWUN_TONG_BYP_EB"
+    downstream: "EHC_SB"
+    weight: 0.88
+  - upstream: "PRINCESS_MARG_SB"
+    downstream: "CHT_SB"
+    weight: 0.90
+  - upstream: "CHT_SB"
+    downstream: "GLOUCESTER_RD_EB"
+    weight: 0.84
+  - upstream: "EHC_SB"
+    downstream: "IEC_WB"
+    weight: 0.76
+  - upstream: "SAN_TIN_HWY_SB"
+    downstream: "TAI_LAM_TUN_SB"
+    weight: 0.72
+  - upstream: "TUEN_MUN_RD_EB"
+    downstream: "TSUEN_WAN_RD_SB"
+    weight: 0.86
+  - upstream: "TAI_LAM_TUN_SB"
+    downstream: "TSUEN_WAN_RD_SB"
+    weight: 0.74
+  - upstream: "TSUEN_WAN_RD_SB"
+    downstream: "KWAI_CHUNG_RD_SB"
+    weight: 0.82
+  - upstream: "NORTH_LANTAU_EB"
+    downstream: "WEST_KLN_HWY_SB"
+    weight: 0.78
+  - upstream: "KWAI_CHUNG_RD_SB"
+    downstream: "WEST_KLN_HWY_SB"
+    weight: 0.84
+  - upstream: "WEST_KLN_HWY_SB"
+    downstream: "WHC_SB"
+    weight: 0.86
+  - upstream: "WHC_SB"
+    downstream: "CONNAUGHT_RD_EB"
+    weight: 0.85
+  - upstream: "GLOUCESTER_RD_EB"
+    downstream: "CONNAUGHT_RD_EB"
+    weight: 0.72
+  - upstream: "ABERDEEN_TUN_NB"
+    downstream: "GLOUCESTER_RD_EB"
+    weight: 0.75
+  - upstream: "CHT_NB"
+    downstream: "NATHAN_RD_SB"
+    weight: 0.65
+  - upstream: "LUNG_CHEUNG_EB"
+    downstream: "KWUN_TONG_RD_WB"
+    weight: 0.70
+
+# Curated ~18 High-Impact KMB/LWB & Citybus Trunk & Cross-Harbour Watchlist
+bus_watchlist:
+  - route: "101"
+    operator: "KMB"
+    service_type: "1"
+    corridor_link_id: "CHT_SB"
+    district_code: "KT"
+    description: "Kwun Tong <-> Kennedy Town (CHT)"
+    scheduled_peak_headway_min: 6.0
+    scheduled_offpeak_headway_min: 10.0
+  - route: "104"
+    operator: "KMB"
+    service_type: "1"
+    corridor_link_id: "CHT_SB"
+    district_code: "KC"
+    description: "Pak Tin <-> Kennedy Town (CHT)"
+    scheduled_peak_headway_min: 6.0
+    scheduled_offpeak_headway_min: 12.0
+  - route: "118"
+    operator: "KMB"
+    service_type: "1"
+    corridor_link_id: "CHT_NB"
+    district_code: "EA"
+    description: "Siu Sai Wan <-> Cheung Sha Wan (CHT / IEC)"
+    scheduled_peak_headway_min: 5.5
+    scheduled_offpeak_headway_min: 10.0
+  - route: "601"
+    operator: "KMB"
+    service_type: "1"
+    corridor_link_id: "EHC_SB"
+    district_code: "KT"
+    description: "Po Tat <-> Admiralty (EHC)"
+    scheduled_peak_headway_min: 7.0
+    scheduled_offpeak_headway_min: 12.0
+  - route: "619"
+    operator: "KMB"
+    service_type: "1"
+    corridor_link_id: "EHC_SB"
+    district_code: "KT"
+    description: "Shun Lee <-> Central Macau Ferry (EHC)"
+    scheduled_peak_headway_min: 8.0
+    scheduled_offpeak_headway_min: 14.0
+  - route: "960"
+    operator: "KMB"
+    service_type: "1"
+    corridor_link_id: "WHC_SB"
+    district_code: "TM"
+    description: "Kin Sang (Tuen Mun) <-> Wan Chai North (WHC)"
+    scheduled_peak_headway_min: 5.0
+    scheduled_offpeak_headway_min: 10.0
+  - route: "968"
+    operator: "KMB"
+    service_type: "1"
+    corridor_link_id: "WHC_SB"
+    district_code: "YL"
+    description: "Yuen Long West <-> Causeway Bay (Tai Lam / WHC)"
+    scheduled_peak_headway_min: 5.5
+    scheduled_offpeak_headway_min: 11.0
+  - route: "978"
+    operator: "KMB"
+    service_type: "1"
+    corridor_link_id: "WHC_SB"
+    district_code: "NO"
+    description: "Wah Ming (Fanling) <-> Wan Chai North (Tai Lam / WHC)"
+    scheduled_peak_headway_min: 8.0
+    scheduled_offpeak_headway_min: 15.0
+  - route: "74X"
+    operator: "KMB"
+    service_type: "1"
+    corridor_link_id: "TOLO_ST_SB"
+    district_code: "TP"
+    description: "Tai Po Central <-> Kwun Tong Ferry (Tolo / Tate's Cairn)"
+    scheduled_peak_headway_min: 4.5
+    scheduled_offpeak_headway_min: 9.0
+  - route: "277X"
+    operator: "KMB"
+    service_type: "1"
+    corridor_link_id: "TATES_CAIRN_SB"
+    district_code: "NO"
+    description: "Luen Wo Hui <-> Lam Tin (Tolo / Tate's Cairn)"
+    scheduled_peak_headway_min: 6.0
+    scheduled_offpeak_headway_min: 12.0
+  - route: "81C"
+    operator: "KMB"
+    service_type: "1"
+    corridor_link_id: "LION_ROCK_SB"
+    district_code: "ST"
+    description: "Yiu On (Ma On Shan) <-> Tsim Sha Tsui East (Lion Rock)"
+    scheduled_peak_headway_min: 7.0
+    scheduled_offpeak_headway_min: 13.0
+  - route: "42C"
+    operator: "KMB"
+    service_type: "1"
+    corridor_link_id: "LUNG_CHEUNG_EB"
+    district_code: "KWT"
+    description: "Cheung Hang (Tsing Yi) <-> Lam Tin (Lung Cheung Rd)"
+    scheduled_peak_headway_min: 6.5
+    scheduled_offpeak_headway_min: 12.0
+  - route: "268C"
+    operator: "KMB"
+    service_type: "1"
+    corridor_link_id: "TAI_LAM_TUN_SB"
+    district_code: "YL"
+    description: "Long Ping <-> Kwun Tong Ferry (Tai Lam / Lung Cheung)"
+    scheduled_peak_headway_min: 7.5
+    scheduled_offpeak_headway_min: 14.0
+  - route: "290A"
+    operator: "KMB"
+    service_type: "1"
+    corridor_link_id: "TKO_TUN_WB"
+    district_code: "SK"
+    description: "Choi Ming (TKO) <-> Tsuen Wan West (Lung Cheung Rd)"
+    scheduled_peak_headway_min: 8.0
+    scheduled_offpeak_headway_min: 15.0
+  - route: "A31"
+    operator: "KMB"
+    service_type: "1"
+    corridor_link_id: "NORTH_LANTAU_EB"
+    district_code: "TW"
+    description: "Tsuen Wan West <-> Airport (LWB via North Lantau Hwy)"
+    scheduled_peak_headway_min: 12.0
+    scheduled_offpeak_headway_min: 20.0
+  - route: "930"
+    operator: "CTB"
+    service_type: "1"
+    corridor_link_id: "WHC_SB"
+    district_code: "TW"
+    description: "Tsuen Wan West <-> Wan Chai North (WHC)"
+    scheduled_peak_headway_min: 7.0
+    scheduled_offpeak_headway_min: 12.0
+    screenline_stops: ["001616", "001053", "001189"]
+  - route: "A21"
+    operator: "CTB"
+    service_type: "1"
+    corridor_link_id: "NORTH_LANTAU_EB"
+    district_code: "IS"
+    description: "Airport (Ground Transportation Centre) <-> Hung Hom Station"
+    scheduled_peak_headway_min: 10.0
+    scheduled_offpeak_headway_min: 15.0
+    screenline_stops: ["001837", "001616", "001501"]
+  - route: "720"
+    operator: "CTB"
+    service_type: "1"
+    corridor_link_id: "IEC_WB"
+    district_code: "EA"
+    description: "Sai Wan Ho <-> Central Macau Ferry (IEC)"
+    scheduled_peak_headway_min: 6.0
+    scheduled_offpeak_headway_min: 11.0
+    screenline_stops: ["001313", "001178", "001025"]
+
+# 6 Major Hong Kong Logistics & Fulfillment Hubs for the What-If Routing Simulator
+logistics_hubs:
+  - hub_id: "kwai_tsing"
+    name: "Kwai Tsing Container Terminals"
+    district_code: "KWT"
+    lat: 22.3389
+    lon: 114.1243
+    default_sla_min: 60
+    corridors_by_region:
+      HKI: ["KWAI_CHUNG_RD_SB", "WEST_KLN_HWY_SB", "WHC_SB", "CONNAUGHT_RD_EB"]
+      HKI_ALT: ["KWAI_CHUNG_RD_SB", "PRINCESS_MARG_SB", "CHT_SB", "GLOUCESTER_RD_EB"]
+      KLN: ["KWAI_CHUNG_RD_SB", "WEST_KLN_HWY_SB", "LUNG_CHEUNG_EB"]
+      NT: ["TSUEN_WAN_RD_SB", "TUEN_MUN_RD_WB", "TSING_SHA_SB"]
+  - hub_id: "hkia_cargo"
+    name: "HKIA / Chek Lap Kok Air Cargo Hub"
+    district_code: "IS"
+    lat: 22.3080
+    lon: 113.9185
+    default_sla_min: 75
+    corridors_by_region:
+      HKI: ["NORTH_LANTAU_EB", "WEST_KLN_HWY_SB", "WHC_SB", "CONNAUGHT_RD_EB"]
+      HKI_ALT: ["NORTH_LANTAU_EB", "KWAI_CHUNG_RD_SB", "CHT_SB", "GLOUCESTER_RD_EB"]
+      KLN: ["NORTH_LANTAU_EB", "WEST_KLN_HWY_SB", "NATHAN_RD_SB"]
+      NT: ["NORTH_LANTAU_EB", "TSUEN_WAN_RD_SB", "TUEN_MUN_RD_WB"]
+  - hub_id: "shatin_fotan"
+    name: "Sha Tin / Fo Tan Fulfillment Hub"
+    district_code: "ST"
+    lat: 22.3964
+    lon: 114.1981
+    default_sla_min: 55
+    corridors_by_region:
+      HKI: ["LION_ROCK_SB", "PRINCESS_MARG_SB", "CHT_SB", "GLOUCESTER_RD_EB"]
+      HKI_ALT: ["TATES_CAIRN_SB", "KWUN_TONG_BYP_EB", "EHC_SB", "IEC_WB"]
+      KLN: ["LION_ROCK_SB", "LUNG_CHEUNG_EB", "TATES_CAIRN_SB"]
+      NT: ["TOLO_ST_NB", "TOLO_TP_SB", "FANLING_HWY_SB"]
+  - hub_id: "kwun_tong"
+    name: "Kwun Tong / Kowloon Bay Depot"
+    district_code: "KT"
+    lat: 22.3168
+    lon: 114.2156
+    default_sla_min: 50
+    corridors_by_region:
+      HKI: ["KWUN_TONG_BYP_EB", "EHC_SB", "IEC_WB", "GLOUCESTER_RD_EB"]
+      HKI_ALT: ["KWUN_TONG_RD_WB", "PRINCESS_MARG_SB", "CHT_SB", "GLOUCESTER_RD_EB"]
+      KLN: ["KWUN_TONG_RD_WB", "LUNG_CHEUNG_WB", "NATHAN_RD_SB"]
+      NT: ["TATES_CAIRN_NB", "TOLO_ST_NB", "TKO_TUN_WB"]
+  - hub_id: "tko_industrial"
+    name: "Tseung Kwan O Industrial Estate"
+    district_code: "SK"
+    lat: 22.2815
+    lon: 114.2720
+    default_sla_min: 60
+    corridors_by_region:
+      HKI: ["TKO_TUN_WB", "KWUN_TONG_BYP_EB", "EHC_SB", "IEC_WB"]
+      HKI_ALT: ["TKO_TUN_WB", "KWUN_TONG_RD_WB", "CHT_SB", "GLOUCESTER_RD_EB"]
+      KLN: ["TKO_TUN_WB", "KWUN_TONG_RD_WB", "LUNG_CHEUNG_WB"]
+      NT: ["TKO_TUN_WB", "TATES_CAIRN_NB", "TOLO_ST_NB"]
+  - hub_id: "central_microhub"
+    name: "Central / Sheung Wan Urban Micro-Hub"
+    district_code: "CW"
+    lat: 22.2869
+    lon: 114.1518
+    default_sla_min: 45
+    corridors_by_region:
+      HKI: ["CONNAUGHT_RD_EB", "GLOUCESTER_RD_EB", "IEC_EB", "ABERDEEN_TUN_NB"]
+      HKI_ALT: ["CONNAUGHT_RD_EB", "IEC_EB"]
+      KLN: ["WHC_NB", "WEST_KLN_HWY_SB", "NATHAN_RD_SB"]
+      NT: ["WHC_NB", "KWAI_CHUNG_RD_SB", "LION_ROCK_NB"]
