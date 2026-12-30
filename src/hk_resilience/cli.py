@@ -13,6 +13,7 @@ from hk_resilience.ml.explain import generate_shap_explanations
 from hk_resilience.ml.simulator import SCENARIO_PRESETS, simulate_hub_to_district
 from hk_resilience.ml.train import train_and_benchmark_models
 from hk_resilience.warehouse.duckdb_runner import build_warehouse, export_powerbi_star_schema
+from hk_resilience.warehouse.pages_export import export_pages_snapshot
 
 
 @click.group()
@@ -77,6 +78,14 @@ def export_pbi(root: Path) -> None:
     """Export Power BI Star Schema tables as Parquet and CSV into data/powerbi/."""
     written = export_powerbi_star_schema(project_root=root)
     click.echo(json.dumps({"files_exported": len(written), "paths": [str(p) for p in written]}, indent=2))
+
+
+@main.command("export-pages")
+@click.option("--root", default=str(DEFAULT_PROJECT_ROOT), type=click.Path(path_type=Path))
+def export_pages(root: Path) -> None:
+    """Export live telemetry JSON snapshot for GitHub Pages (`docs/data/latest.json`)."""
+    out_path = export_pages_snapshot(project_root=root)
+    click.echo(json.dumps({"output_path": str(out_path)}, indent=2))
 
 
 @main.command()

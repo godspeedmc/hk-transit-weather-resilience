@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hong Kong Transit &amp; Weather Resilience Index | Live Smart-City Telemetry</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elev: #111827;
+      --card: #151f32;
+      --card-hover: #1b2840;
+      --border: #24324a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Noto Sans TC", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #162238 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.28);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand .subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .btn {
+      cursor: pointer;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--card-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      cursor: pointer;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(99, 102, 241, 0.22));
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 1080px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin: 6px 0 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .grid-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 980px) {
+      .grid-2, .grid-equal { grid-template-columns: 1fr; }
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+    }
+
+    .seg-btn.active {
+      background: var(--accent-soft);
+      color: #7dd3fc;
+    }
+
+    .map-wrap {
+      position: relative;
+      background: #0d1628;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      min-height: 390px;
+    }
+
+    #hk-map {
+      width: 100%;
+      height: 410px;
+      display: block;
+    }
+
+    .district-poly {
+      stroke: #0b1120;
+      stroke-width: 1.2;
+      cursor: pointer;
+      transition: opacity 0.15s, stroke-width 0.15s, filter 0.15s;
+    }
+
+    .district-poly:hover, .district-poly.selected {
+      stroke: #ffffff;
+      stroke-width: 2.3;
+      filter: brightness(1.16);
+    }
+
+    .map-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(11, 17, 32, 0.96);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      min-width: 195px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transition: opacity 0.12s;
+      z-index: 15;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .legend-bar {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      max-width: 200px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 430px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(36, 50, 74, 0.7);
+      white-space: nowrap;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      z-index: 2;
+    }
+
+    tr:hover td { background: rgba(56, 189, 248, 0.05); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge-green { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .badge-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .badge-red { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+    .badge-blue { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+
+    .sat-bar {
+      display: flex;
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg-elev);
+      margin: 10px 0 12px;
+    }
+
+    .sat-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 56px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+    }
+
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .input {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+    }
+
+    .sim-controls {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 920px) {
+      .sim-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .sim-controls { grid-template-columns: 1fr; }
+    }
+
+    .sim-field label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .sim-field select, .sim-field input[type="range"] {
+      width: 100%;
+    }
+
+    .advisory {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+
+    .incident-card {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .incident-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .incident-msg {
+      font-size: 0.85rem;
+      color: var(--text);
+      white-space: normal;
+    }
+
+    .hidden { display: none !important; }
+
+    footer {
+      max-width: 1320px;
+      margin: 24px auto 40px;
+      padding: 16px 20px 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">HK</div>
+        <div>
+          <h1 data-i18n="title">Hong Kong Transit &amp; Weather Resilience Index</h1>
+          <div class="subtitle" data-i18n="subtitle">Live 15-min DATA.GOV.HK &amp; HKO Telemetry · DuckDB Gold Warehouse · What-If Simulator</div>
+        </div>
+      </div>
+      <div class="controls">
+        <span class="pill">
+          <span class="dot"></span>
+          <span id="snapshot-badge">Loading latest HKT snapshot...</span>
+        </span>
+        <button id="refresh-btn" class="btn" type="button" data-i18n="refresh">Refresh</button>
+        <button id="lang-btn" class="btn btn-primary" type="button">繁體中文</button>
+        <a class="btn" href="https://github.com/godspeedmc/hk-transit-weather-resilience" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="overview" data-i18n="tabOverview">18-District Overview</button>
+      <button class="tab-btn" data-tab="telemetry" data-i18n="tabTelemetry">Traffic &amp; Bus Telemetry</button>
+      <button class="tab-btn" data-tab="simulator" data-i18n="tabSimulator">What-If Weather Simulator</button>
+      <button class="tab-btn" data-tab="incidents" data-i18n="tabIncidents">Live Incidents &amp; Pipeline</button>
+    </nav>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label" data-i18n="kpiResilience">Citywide Resilience Index</div>
+        <div class="kpi-value" id="kpi-resilience">--</div>
+        <div class="kpi-sub" id="kpi-resilience-sub">--</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label" data-i18n="kpiSpeed">Live Road Speed (Mean)</div>
+        <div class="kpi-value" id="kpi-speed">--</div>
+        <div class="kpi-sub" id="kpi-speed-sub">--</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label" data-i18n="kpiWeather">HKO Weather &amp; Signal</div>
+        <div class="kpi-value" id="kpi-weather">--</div>
+        <div class="kpi-sub" id="kpi-weather-sub">--</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label" data-i18n="kpiBus">Bus Headway Regularity</div>
+        <div class="kpi-value" id="kpi-bus">--</div>
+        <div class="kpi-sub" id="kpi-bus-sub">--</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label" data-i18n="kpiIncidents">Active TD Traffic News</div>
+        <div class="kpi-value" id="kpi-incidents">--</div>
+        <div class="kpi-sub" id="kpi-incidents-sub">--</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: Overview -->
+    <section id="tab-overview" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header">
+            <h2 class="section-title" data-i18n="mapTitle">Hong Kong 18-District Choropleth Map</h2>
+            <div class="segmented" id="map-metric-group">
+              <button class="seg-btn active" data-metric="resilience_index" data-i18n="metricResilience">Resilience</button>
+              <button class="seg-btn" data-metric="rainfall_mm_hr" data-i18n="metricRain">Rainfall</button>
+              <button class="seg-btn" data-metric="temperature_c" data-i18n="metricTemp">Temp °C</button>
+              <button class="seg-btn" data-metric="avg_headway_excess_min" data-i18n="metricBus">Bus Delay</button>
+            </div>
+          </div>
+          <div class="map-wrap">
+            <svg id="hk-map" viewBox="0 0 760 520" role="img" aria-label="Hong Kong 18-District Map"></svg>
+            <div id="map-tooltip" class="map-tooltip"></div>
+          </div>
+          <div class="legend">
+            <span id="legend-min">Low</span>
+            <div id="legend-bar" class="legend-bar"></div>
+            <span id="legend-max">High</span>
+            <span style="margin-left:auto" id="selected-district-pill"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <h2 class="section-title" data-i18n="districtTableTitle">18-District Live Status</h2>
+            <select id="region-filter" class="input" aria-label="Region filter">
+              <option value="ALL" data-i18n="regionAll">All Regions</option>
+              <option value="HKI" data-i18n="regionHKI">Hong Kong Island</option>
+              <option value="KLN" data-i18n="regionKLN">Kowloon</option>
+              <option value="NT" data-i18n="regionNT">New Territories</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="colDistrict">District</th>
+                  <th data-i18n="colResilience">Resilience</th>
+                  <th data-i18n="colRain">Rain</th>
+                  <th data-i18n="colTemp">Temp</th>
+                  <th data-i18n="colBusExcess">Bus +Min</th>
+                </tr>
+              </thead>
+              <tbody id="district-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Traffic & Bus Telemetry -->
+    <section id="tab-telemetry" class="tab-panel hidden">
+      <div class="grid-equal">
+        <div class="card">
+          <div class="section-header">
+            <h2 class="section-title" data-i18n="speedDistTitle">Live Road Speed Distribution (TD IRN Segments)</h2>
+            <span class="badge badge-blue" id="valid-seg-badge">--</span>
+          </div>
+          <div class="sat-bar" id="sat-bar"></div>
+          <div class="sat-legend" id="sat-legend"></div>
+          <div class="bar-list" id="speed-bars" style="margin-top:16px"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <h2 class="section-title" data-i18n="slowestTitle">Slowest Valid Road Segments (Live)</h2>
+            <span class="badge badge-red" id="p10-badge">P10: --</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="colSegment">Segment</th>
+                  <th data-i18n="colSpeed">Speed</th>
+                  <th data-i18n="colStatus">Saturation</th>
+                  <th data-i18n="colRoadType">Type</th>
+                </tr>
+              </thead>
+              <tbody id="slowest-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="busMonitorTitle">KMB / LWB &amp; Citybus Live Headway &amp; Bunching Monitor</h2>
+          <input id="bus-search" class="input" type="search" placeholder="Filter route or corridor (e.g. 101, CHT)..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="colOperator">Op</th>
+                <th data-i18n="colRoute">Route</th>
+                <th data-i18n="colDir">Dir</th>
+                <th data-i18n="colCorridor">Corridor</th>
+                <th data-i18n="colSched">Sched (m)</th>
+                <th data-i18n="colActual">Actual (m)</th>
+                <th data-i18n="colExcess">Excess</th>
+                <th data-i18n="colBunching">Bunching</th>
+                <th data-i18n="colGap">Gap Rate</th>
+              </tr>
+            </thead>
+            <tbody id="bus-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: What-If Simulator -->
+    <section id="tab-simulator" class="tab-panel hidden">
+      <div class="card" style="margin-bottom:16px">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="simTitle">What-If Weather &amp; Corridor Incident Stress Simulator</h2>
+          <span class="badge badge-blue" id="sim-risk-badge">LOW SLA RISK</span>
+        </div>
+        <div class="sim-controls">
+          <div class="sim-field">
+            <label for="sim-signal" data-i18n="simSignalLabel">HKO Weather Signal</label>
+            <select id="sim-signal" class="input">
+              <option value="CLEAR">Clear / Dry Baseline (0 mm/h)</option>
+              <option value="WRAINA" selected>Amber Rainstorm (WRAINA · 35 mm/h)</option>
+              <option value="WRAINR">Red Rainstorm (WRAINR · 60 mm/h)</option>
+              <option value="WRAINB">Black Rainstorm (WRAINB · 85 mm/h)</option>
+              <option value="TC3">Strong Wind Signal No. 3 (TC3)</option>
+              <option value="TC8">Gale / Storm Signal No. 8 (TC8)</option>
+            </select>
+          </div>
+          <div class="sim-field">
+            <label for="sim-rain"><span data-i18n="simRainLabel">Rainfall Intensity</span>: <strong id="sim-rain-val">35</strong> mm/hr</label>
+            <input id="sim-rain" type="range" min="0" max="110" step="2" value="35" />
+          </div>
+          <div class="sim-field">
+            <label for="sim-hour"><span data-i18n="simHourLabel">Dispatch Hour (HKT)</span>: <strong id="sim-hour-val">18:00</strong></label>
+            <input id="sim-hour" type="range" min="7" max="22" step="1" value="18" />
+          </div>
+          <div class="sim-field">
+            <label for="sim-incident" data-i18n="simIncidentLabel">Upstream Corridor Incident</label>
+            <select id="sim-incident" class="input">
+              <option value="NONE">None (Normal Network)</option>
+              <option value="CHT_SB">Cross-Harbour Tunnel (SB)</option>
+              <option value="EHC_SB">Eastern Harbour Crossing (SB)</option>
+              <option value="WHC_SB">Western Harbour Crossing (SB)</option>
+              <option value="TOLO_ST_SB">Tolo Highway (Sha Tin SB)</option>
+              <option value="TM_RD_SB">Tuen Mun Road (Kowloon-bound)</option>
+              <option value="LION_ROCK_SB">Lion Rock Tunnel (SB)</option>
+              <option value="KT_BYPASS_WB">Kwun Tong Bypass (WB)</option>
+            </select>
+          </div>
+        </div>
+        <div class="advisory" id="sim-advisory"></div>
+
+        <div class="kpi-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:0">
+          <div class="card" style="background:var(--bg-elev)">
+            <div class="kpi-label" data-i18n="simKpiRes">Simulated Resilience</div>
+            <div class="kpi-value" id="sim-res">--</div>
+          </div>
+          <div class="card" style="background:var(--bg-elev)">
+            <div class="kpi-label" data-i18n="simKpiEta">Mean Delivery ETA Buffer</div>
+            <div class="kpi-value" id="sim-eta">--</div>
+          </div>
+          <div class="card" style="background:var(--bg-elev)">
+            <div class="kpi-label" data-i18n="simKpiRec">Est. Bottleneck Recovery</div>
+            <div class="kpi-value" id="sim-rec">--</div>
+          </div>
+          <div class="card" style="background:var(--bg-elev)">
+            <div class="kpi-label" data-i18n="simKpiBunch">Est. Bus Bunching Rate</div>
+            <div class="kpi-value" id="sim-bunch">--</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="simCorridorTitle">Top Impacted Strategic Corridors (Simulated)</h2>
+        </div>
+        <div class="bar-list" id="sim-corridor-bars"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Incidents & Pipeline -->
+    <section id="tab-incidents" class="tab-panel hidden">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header">
+            <h2 class="section-title" data-i18n="incidentsTitle">Live Transport Department Special Traffic News</h2>
+            <input id="incident-search" class="input" type="search" placeholder="Search road / district..." />
+          </div>
+          <div id="incidents-list" style="max-height:460px;overflow-y:auto"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <h2 class="section-title" data-i18n="pipelineTitle">Automated 15-Min Ingestion Pipeline &amp; Links</h2>
+          </div>
+          <p style="font-size:0.84rem;color:var(--muted);margin-top:0" data-i18n="pipelineDesc">
+            GitHub Actions polls DATA.GOV.HK &amp; HKO every 15 minutes during 07:00–22:45 HKT, refreshes the DuckDB Gold warehouse &amp; Power BI exports, and publishes updated live telemetry to this page.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">
+            <a class="btn btn-primary" href="https://github.com/godspeedmc/hk-transit-weather-resilience/actions" target="_blank" rel="noopener" data-i18n="linkActions">GitHub Actions Runs</a>
+            <a class="btn" href="https://github.com/godspeedmc/hk-transit-weather-resilience/blob/feat/initial-platform/docs/POWER_BI_GUIDE.md" target="_blank" rel="noopener" data-i18n="linkPowerBI">Power BI Star-Schema Guide</a>
+            <a class="btn" href="./data/latest.json" target="_blank" rel="noopener">latest.json</a>
+          </div>
+          <h3 style="font-size:0.86rem;margin:0 0 8px" data-i18n="partitionsTitle">Committed Live Snapshot Partitions</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date (HKT)</th>
+                  <th>Traffic</th>
+                  <th>Bus</th>
+                  <th>Weather</th>
+                  <th>Incidents</th>
+                </tr>
+              </thead>
+              <tbody id="partitions-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div data-i18n="footerSources">Open Data Attribution: Hong Kong Transport Department (DATA.GOV.HK), KMB/LWB, Citybus, Hong Kong Observatory (HKO).</div>
+    <div><a href="https://github.com/godspeedmc/hk-transit-weather-resilience" target="_blank" rel="noopener">godspeedmc/hk-transit-weather-resilience</a></div>
+  </footer>
+
+  <script>
+    const I18N = {
+      en: {
+        title: "Hong Kong Transit & Weather Resilience Index",
+        subtitle: "Live 15-min DATA.GOV.HK & HKO Telemetry · DuckDB Gold Warehouse · What-If Simulator",
+        refresh: "Refresh",
+        tabOverview: "18-District Overview",
+        tabTelemetry: "Traffic & Bus Telemetry",
+        tabSimulator: "What-If Weather Simulator",
+        tabIncidents: "Live Incidents & Pipeline",
+        kpiResilience: "Citywide Resilience Index",
+        kpiSpeed: "Live Road Speed (Mean)",
+        kpiWeather: "HKO Weather & Signal",
+        kpiBus: "Bus Headway Regularity",
+        kpiIncidents: "Active TD Traffic News",
+        mapTitle: "Hong Kong 18-District Choropleth Map",
+        metricResilience: "Resilience",
+        metricRain: "Rainfall",
+        metricTemp: "Temp °C",
+        metricBus: "Bus Delay",
+        districtTableTitle: "18-District Live Status",
+        regionAll: "All Regions",
+        regionHKI: "Hong Kong Island",
+        regionKLN: "Kowloon",
+        regionNT: "New Territories",
+        colDistrict: "District",
+        colResilience: "Resilience",
+        colRain: "Rain",
+        colTemp: "Temp",
+        colBusExcess: "Bus +Min",
+        speedDistTitle: "Live Road Speed Distribution (TD IRN Segments)",
+        slowestTitle: "Slowest Valid Road Segments (Live)",
+        colSegment: "Segment",
+        colSpeed: "Speed",
+        colStatus: "Saturation",
+        colRoadType: "Type",
+        busMonitorTitle: "KMB / LWB & Citybus Live Headway & Bunching Monitor",
+        colOperator: "Op",
+        colRoute: "Route",
+        colDir: "Dir",
+        colCorridor: "Corridor",
+        colSched: "Sched (m)",
+        colActual: "Actual (m)",
+        colExcess: "Excess",
+        colBunching: "Bunching",
+        colGap: "Gap Rate",
+        simTitle: "What-If Weather & Corridor Incident Stress Simulator",
+        simSignalLabel: "HKO Weather Signal",
+        simRainLabel: "Rainfall Intensity",
+        simHourLabel: "Dispatch Hour (HKT)",
+        simIncidentLabel: "Upstream Corridor Incident",
+        simKpiRes: "Simulated Resilience",
+        simKpiEta: "Mean Delivery ETA Buffer",
+        simKpiRec: "Est. Bottleneck Recovery",
+        simKpiBunch: "Est. Bus Bunching Rate",
+        simCorridorTitle: "Top Impacted Strategic Corridors (Simulated)",
+        incidentsTitle: "Live Transport Department Special Traffic News",
+        pipelineTitle: "Automated 15-Min Ingestion Pipeline & Links",
+        pipelineDesc: "GitHub Actions polls DATA.GOV.HK & HKO every 15 minutes during 07:00–22:45 HKT, refreshes the DuckDB Gold warehouse & Power BI exports, and publishes updated live telemetry to this page.",
+        linkActions: "GitHub Actions Runs",
+        linkPowerBI: "Power BI Star-Schema Guide",
+        partitionsTitle: "Committed Live Snapshot Partitions",
+        footerSources: "Open Data Attribution: Hong Kong Transport Department (DATA.GOV.HK), KMB/LWB, Citybus, Hong Kong Observatory (HKO).",
+        langToggle: "繁體中文"
+      },
+      tc: {
+        title: "香港交通及天氣韌性指數",
+        subtitle: "每 15 分鐘實時 DATA.GOV.HK 及天文台數據 · DuckDB 數倉 · 情景模擬器",
+        refresh: "重新載入",
+        tabOverview: "十八區總覽與地圖",
+        tabTelemetry: "車速與巴士班次監察",
+        tabSimulator: "暴雨及事故模擬器",
+        tabIncidents: "即時交通消息與排程",
+        kpiResilience: "全港交通韌性指數",
+        kpiSpeed: "實時道路平均車速",
+        kpiWeather: "天文台天氣及警告",
+        kpiBus: "巴士班次穩定度",
+        kpiIncidents: "運輸署特別交通消息",
+        mapTitle: "香港十八區韌性熱力地圖",
+        metricResilience: "韌性指數",
+        metricRain: "降雨量",
+        metricTemp: "氣溫 °C",
+        metricBus: "巴士延誤",
+        districtTableTitle: "十八區實時狀態",
+        regionAll: "全港各區",
+        regionHKI: "香港島",
+        regionKLN: "九龍",
+        regionNT: "新界",
+        colDistrict: "地區",
+        colResilience: "韌性",
+        colRain: "雨量",
+        colTemp: "氣溫",
+        colBusExcess: "班次超時",
+        speedDistTitle: "實時道路車速分佈（運輸署路段）",
+        slowestTitle: "最慢有效路段實時監察",
+        colSegment: "路段編號",
+        colSpeed: "車速",
+        colStatus: "擠塞程度",
+        colRoadType: "類別",
+        busMonitorTitle: "九巴 / 龍運及城巴實時班次與拖卡監察",
+        colOperator: "營辦商",
+        colRoute: "路線",
+        colDir: "方向",
+        colCorridor: "主幹道",
+        colSched: "編定(分)",
+        colActual: "實時(分)",
+        colExcess: "超時",
+        colBunching: "拖卡率",
+        colGap: "脫班率",
+        simTitle: "暴雨警告及上游事故物流壓力模擬器",
+        simSignalLabel: "香港天文台警告信號",
+        simRainLabel: "降雨強度",
+        simHourLabel: "派送時段 (HKT)",
+        simIncidentLabel: "上游幹道突發事故",
+        simKpiRes: "模擬全港韌性指數",
+        simKpiEta: "建議派送 ETA 緩衝",
+        simKpiRec: "預計樽頸恢復時間",
+        simKpiBunch: "預計巴士拖卡率",
+        simCorridorTitle: "受影響最嚴重主幹道（模擬結果）",
+        incidentsTitle: "運輸署實時特別交通消息",
+        pipelineTitle: "每 15 分鐘自動擷取排程與相關連結",
+        pipelineDesc: "GitHub Actions 於每日 07:00–22:45 (HKT) 每 15 分鐘自動擷取 DATA.GOV.HK 及天文台實時數據，重建 DuckDB 數倉與 Power BI 匯出，並同步更新本儀表板。",
+        linkActions: "GitHub Actions 執行紀錄",
+        linkPowerBI: "Power BI 星型架構指南",
+        partitionsTitle: "已提交實時快照分區",
+        footerSources: "開放數據來源：香港運輸署 (DATA.GOV.HK)、九巴/龍運、城巴、香港天文台 (HKO)。",
+        langToggle: "English"
+      }
+    };
+
+    const SIM_PRESETS = {
+      CLEAR: { rain: 0, tier: 0, baseBuffer: 4, baseRec: 18, advisoryEn: "Normal dry conditions — standard dispatch schedules apply across all 3 harbour crossings.", advisoryTc: "天氣晴朗乾燥 — 三條過海隧道及各主幹道維持正常派送排程。" },
+      WRAINA: { rain: 35, tier: 2, baseBuffer: 26, baseRec: 42, advisoryEn: "Amber Rainstorm active — pre-allocate +25–35% buffer for CHT/Tolo Highway and monitor bus headway bunching.", advisoryTc: "黃色暴雨警告生效 — 建議為紅隧及吐露港公路預留 +25–35% 派送緩衝並留意巴士拖卡。" },
+      WRAINR: { rain: 60, tier: 3, baseBuffer: 48, baseRec: 74, advisoryEn: "Red Rainstorm active — divert Kwai Tsing/HKI freight via Western Harbour Crossing and trigger dynamic SLA alerts.", advisoryTc: "紅色暴雨警告生效 — 建議葵青往港島貨運改道西隧，並啟動動態 SLA 延誤預警。" },
+      WRAINB: { rain: 85, tier: 4, baseBuffer: 78, baseRec: 122, advisoryEn: "Black Rainstorm active — severe surface flooding risk in Eastern, Wong Tai Sin & NT North; suspend non-urgent dispatch.", advisoryTc: "黑色暴雨警告生效 — 東區、黃大仙及新界北水浸風險極高，建議暫停非緊急派送。" },
+      TC3: { rain: 28, tier: 2, baseBuffer: 24, baseRec: 38, advisoryEn: "Strong Wind Signal No. 3 — crosswind speed limits on Tsing Ma / Ting Kau bridges; add +20% Lantau & Airport buffer.", advisoryTc: "三號強風信號生效 — 青馬及汀九橋實施強風車速限制，大嶼山及機場線建議增加 +20% 緩衝。" },
+      TC8: { rain: 75, tier: 5, baseBuffer: 98, baseRec: 165, advisoryEn: "Signal No. 8 Gale/Storm — surface bus suspensions and bridge lane closures; halt fleet operations immediately.", advisoryTc: "八號烈風或暴風信號 — 地面巴士陸續停駛及大橋封路，應立即停止車隊出車。" }
+    };
+
+    const CORRIDORS = [
+      { id: "CHT_SB", name: "Cross-Harbour Tunnel (SB)", sens: 1.35, baseSpeed: 58 },
+      { id: "TOLO_ST_SB", name: "Tolo Highway (Sha Tin SB)", sens: 1.30, baseSpeed: 88 },
+      { id: "TM_RD_SB", name: "Tuen Mun Road (Kowloon-bound)", sens: 1.28, baseSpeed: 76 },
+      { id: "LION_ROCK_SB", name: "Lion Rock Tunnel (SB)", sens: 1.26, baseSpeed: 64 },
+      { id: "EHC_SB", name: "Eastern Harbour Crossing (SB)", sens: 1.25, baseSpeed: 64 },
+      { id: "KT_BYPASS_WB", name: "Kwun Tong Bypass (WB)", sens: 1.22, baseSpeed: 72 },
+      { id: "WHC_SB", name: "Western Harbour Crossing (SB)", sens: 1.15, baseSpeed: 72 },
+      { id: "NLH_EB", name: "North Lantau Highway (EB)", sens: 1.18, baseSpeed: 100 }
+    ];
+
+    let state = {
+      lang: "en",
+      metric: "resilience_index",
+      region: "ALL",
+      selectedDistrict: null,
+      data: null
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function applyI18n() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById("lang-btn").textContent = dict.langToggle;
+      if (state.data) {
+        renderAll();
+      }
+    }
+
+    function lerpColor(c1, c2, t) {
+      const clamped = Math.max(0, Math.min(1, t));
+      const r = Math.round(c1[0] + (c2[0] - c1[0]) * clamped);
+      const g = Math.round(c1[1] + (c2[1] - c1[1]) * clamped);
+      const b = Math.round(c1[2] + (c2[2] - c1[2]) * clamped);
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function metricColor(metric, val) {
+      if (metric === "resilience_index") {
+        const t = (val - 50) / 50;
+        return t < 0.5
+          ? lerpColor([239, 68, 68], [245, 158, 11], t * 2)
+          : lerpColor([245, 158, 11], [34, 197, 94], (t - 0.5) * 2);
+      }
+      if (metric === "rainfall_mm_hr") {
+        const t = Math.min(1, val / 60);
+        return lerpColor([30, 58, 138], [56, 189, 248], t);
+      }
+      if (metric === "temperature_c") {
+        const t = Math.max(0, Math.min(1, (val - 12) / 22));
+        return lerpColor([56, 189, 248], [239, 68, 68], t);
+      }
+      // avg_headway_excess_min
+      const t = Math.min(1, val / 20);
+      return lerpColor([34, 197, 94], [239, 68, 68], t);
+    }
+
+    function renderKpis() {
+      const s = state.data.summary;
+      const isTc = state.lang === "tc";
+      const snapStr = (state.data.latest_snapshot_hkt || "").replace("T", " ").slice(0, 16) + " HKT";
+      document.getElementById("snapshot-badge").textContent =
+        (isTc ? "最新快照：" : "Live HKT: ") + snapStr;
+
+      document.getElementById("kpi-resilience").textContent = `${s.citywide_resilience_index.toFixed(1)} / 100`;
+      document.getElementById("kpi-resilience-sub").textContent = isTc
+        ? `分區日期 ${state.data.partition_date} · 18 區綜合評估`
+        : `Partition ${state.data.partition_date} · 18 districts`;
+
+      document.getElementById("kpi-speed").textContent = `${s.avg_speed_kmh.toFixed(1)} km/h`;
+      document.getElementById("kpi-speed-sub").textContent = isTc
+        ? `有效路段 ${s.valid_traffic_segments.toLocaleString()} · 擠塞 ${s.congestion_rate_pct}%`
+        : `${s.valid_traffic_segments.toLocaleString()} segments · ${s.congestion_rate_pct}% congested`;
+
+      const warnLabel = s.active_warning_codes && s.active_warning_codes !== "NONE"
+        ? s.active_warning_codes
+        : (isTc ? "無警告" : "Clear");
+      document.getElementById("kpi-weather").textContent = `${s.avg_temperature_c.toFixed(1)}°C · ${warnLabel}`;
+      document.getElementById("kpi-weather-sub").textContent = isTc
+        ? `最高雨量 ${s.max_rainfall_mm_hr} mm/h · 濕度 ${s.avg_humidity_pct.toFixed(0)}%`
+        : `Peak rain ${s.max_rainfall_mm_hr} mm/h · ${s.avg_humidity_pct.toFixed(0)}% RH`;
+
+      document.getElementById("kpi-bus").textContent = `${s.avg_bus_headway_min.toFixed(1)} min`;
+      document.getElementById("kpi-bus-sub").textContent = isTc
+        ? `監察 ${s.bus_routes_observed} 條路線 · 平均超時 +${s.avg_bus_excess_min.toFixed(1)} 分`
+        : `${s.bus_routes_observed} routes · +${s.avg_bus_excess_min.toFixed(1)}m excess · ${s.avg_bus_bunching_pct}% bunching`;
+
+      document.getElementById("kpi-incidents").textContent = `${s.active_incidents_count}`;
+      document.getElementById("kpi-incidents-sub").textContent = isTc
+        ? "運輸署實時特別交通消息"
+        : "Live TD Special Traffic Bulletins";
+    }
+
+    function renderMap() {
+      const svg = document.getElementById("hk-map");
+      const tooltip = document.getElementById("map-tooltip");
+      const geo = state.data.geojson;
+      const distMap = new Map(state.data.districts.map((d) => [d.district_code, d]));
+      const metric = state.metric;
+
+      let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+      for (const f of geo.features || []) {
+        for (const [lon, lat] of f.geometry.coordinates[0]) {
+          if (lon < minLon) minLon = lon;
+          if (lon > maxLon) maxLon = lon;
+          if (lat < minLat) minLat = lat;
+          if (lat > maxLat) maxLat = lat;
+        }
+      }
+
+      const W = 760, H = 520, PAD = 28;
+      const project = ([lon, lat]) => {
+        const x = PAD + ((lon - minLon) / (maxLon - minLon || 1)) * (W - PAD * 2);
+        const y = H - PAD - ((lat - minLat) / (maxLat - minLat || 1)) * (H - PAD * 2);
+        return [x, y];
+      };
+
+      svg.innerHTML = "";
+      for (const f of geo.features || []) {
+        const code = f.properties.district_code;
+        const d = distMap.get(code) || {};
+        const pts = f.geometry.coordinates[0].map(project);
+        const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ") + " Z";
+
+        const poly = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        poly.setAttribute("d", pathD);
+        poly.setAttribute("fill", metricColor(metric, Number(d[metric] ?? 0)));
+        poly.setAttribute("class", "district-poly" + (state.selectedDistrict === code ? " selected" : ""));
+
+        // Centroid label
+        const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
+        const cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+
+        poly.addEventListener("mousemove", (ev) => {
+          const rect = svg.parentElement.getBoundingClientRect();
+          const name = state.lang === "tc" ? d.district_name_tc : d.district_name_en;
+          tooltip.innerHTML = `
+            <div style="font-weight:700;margin-bottom:4px">${escapeHtml(name)} (${escapeHtml(code)})</div>
+            <div>Resilience: <strong>${d.resilience_index}</strong> / 100</div>
+            <div>Rainfall: <strong>${d.rainfall_mm_hr} mm/h</strong></div>
+            <div>Temp / RH: <strong>${d.temperature_c}°C</strong> · ${d.humidity_pct}%</div>
+            <div>Bus Excess: <strong>+${d.avg_headway_excess_min} min</strong> (${d.bus_routes_count} routes)</div>
+          `;
+          tooltip.style.left = Math.min(rect.width - 215, Math.max(10, ev.clientX - rect.left + 14)) + "px";
+          tooltip.style.top = Math.min(rect.height - 125, Math.max(10, ev.clientY - rect.top - 10)) + "px";
+          tooltip.style.opacity = "1";
+        });
+
+        poly.addEventListener("mouseleave", () => {
+          tooltip.style.opacity = "0";
+        });
+
+        poly.addEventListener("click", () => {
+          state.selectedDistrict = state.selectedDistrict === code ? null : code;
+          renderMap();
+          renderDistrictTable();
+        });
+
+        svg.appendChild(poly);
+
+        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("x", cx.toFixed(1));
+        label.setAttribute("y", cy.toFixed(1));
+        label.setAttribute("text-anchor", "middle");
+        label.setAttribute("dominant-baseline", "central");
+        label.setAttribute("fill", "#0b1120");
+        label.setAttribute("font-size", "11");
+        label.setAttribute("font-weight", "800");
+        label.setAttribute("pointer-events", "none");
+        label.textContent = code;
+        svg.appendChild(label);
+      }
+
+      const legendBar = document.getElementById("legend-bar");
+      const lMin = document.getElementById("legend-min");
+      const lMax = document.getElementById("legend-max");
+      if (metric === "resilience_index") {
+        legendBar.style.background = "linear-gradient(90deg,#ef4444,#f59e0b,#22c55e)";
+        lMin.textContent = "50"; lMax.textContent = "100";
+      } else if (metric === "rainfall_mm_hr") {
+        legendBar.style.background = "linear-gradient(90deg,#1e3a8a,#38bdf8)";
+        lMin.textContent = "0 mm/h"; lMax.textContent = "60+ mm/h";
+      } else if (metric === "temperature_c") {
+        legendBar.style.background = "linear-gradient(90deg,#38bdf8,#ef4444)";
+        lMin.textContent = "12°C"; lMax.textContent = "34°C";
+      } else {
+        legendBar.style.background = "linear-gradient(90deg,#22c55e,#ef4444)";
+        lMin.textContent = "0m"; lMax.textContent = "+20m";
+      }
+
+      const pill = document.getElementById("selected-district-pill");
+      pill.textContent = state.selectedDistrict
+        ? `Filter: ${state.selectedDistrict} (click polygon to clear)`
+        : "";
+    }
+
+    function renderDistrictTable() {
+      const tbody = document.getElementById("district-tbody");
+      const rows = state.data.districts.filter((d) => {
+        if (state.selectedDistrict && d.district_code !== state.selectedDistrict) return false;
+        if (state.region !== "ALL" && d.region !== state.region) return false;
+        return true;
+      });
+
+      tbody.innerHTML = rows.map((d) => {
+        const name = state.lang === "tc" ? d.district_name_tc : d.district_name_en;
+        const badgeCls = d.resilience_index >= 88 ? "badge-green" : d.resilience_index >= 75 ? "badge-amber" : "badge-red";
+        return `
+          <tr>
+            <td><strong>${escapeHtml(name)}</strong> <span style="color:var(--muted)">(${escapeHtml(d.district_code)})</span></td>
+            <td><span class="badge ${badgeCls}">${d.resilience_index.toFixed(1)}</span></td>
+            <td>${d.rainfall_mm_hr.toFixed(1)} mm/h</td>
+            <td>${d.temperature_c.toFixed(1)}°C</td>
+            <td>${d.avg_headway_excess_min > 0 ? "+" + d.avg_headway_excess_min.toFixed(1) + "m" : "0.0m"}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderTelemetry() {
+      const s = state.data.summary;
+      document.getElementById("valid-seg-badge").textContent = `${s.valid_traffic_segments.toLocaleString()} valid`;
+      document.getElementById("p10-badge").textContent = `P10: ${s.p10_speed_kmh} km/h`;
+
+      const total = Math.max(1, s.good_segments + s.average_segments + s.bad_segments);
+      const pGood = (s.good_segments / total) * 100;
+      const pAvg = (s.average_segments / total) * 100;
+      const pBad = (s.bad_segments / total) * 100;
+
+      document.getElementById("sat-bar").innerHTML = `
+        <div style="width:${pGood.toFixed(1)}%;background:#22c55e" title="GOOD"></div>
+        <div style="width:${pAvg.toFixed(1)}%;background:#f59e0b" title="AVERAGE"></div>
+        <div style="width:${pBad.toFixed(1)}%;background:#ef4444" title="BAD"></div>
+      `;
+      document.getElementById("sat-legend").innerHTML = `
+        <span><strong style="color:#4ade80">GOOD</strong>: ${s.good_segments.toLocaleString()} (${pGood.toFixed(1)}%)</span>
+        <span><strong style="color:#fbbf24">AVERAGE</strong>: ${s.average_segments.toLocaleString()} (${pAvg.toFixed(1)}%)</span>
+        <span><strong style="color:#f87171">BAD</strong>: ${s.bad_segments.toLocaleString()} (${pBad.toFixed(1)}%)</span>
+      `;
+
+      const maxCount = Math.max(1, ...state.data.speed_buckets.map((b) => b.count));
+      document.getElementById("speed-bars").innerHTML = state.data.speed_buckets.map((b, i) => {
+        const pct = (b.count / maxCount) * 100;
+        const color = i === 0 ? "#ef4444" : i === 1 ? "#f59e0b" : i <= 3 ? "#38bdf8" : "#22c55e";
+        return `
+          <div class="bar-row">
+            <span>${escapeHtml(b.label)} km/h</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${color}"></div></div>
+            <span style="text-align:right;color:var(--muted)">${b.count}</span>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("slowest-tbody").innerHTML = state.data.slowest_segments.map((seg) => `
+        <tr>
+          <td><code>${escapeHtml(seg.link_id)}</code></td>
+          <td><strong style="color:#f87171">${seg.speed_kmh} km/h</strong></td>
+          <td><span class="badge badge-red">${escapeHtml(seg.saturation_level)}</span></td>
+          <td style="color:var(--muted)">${escapeHtml(seg.road_type)}</td>
+        </tr>
+      `).join("");
+
+      renderBusTable();
+    }
+
+    function renderBusTable() {
+      const q = (document.getElementById("bus-search").value || "").trim().toLowerCase();
+      const rows = state.data.bus_routes.filter((b) =>
+        !q || `${b.operator} ${b.route} ${b.corridor_link_id} ${b.district_code}`.toLowerCase().includes(q)
+      );
+      document.getElementById("bus-tbody").innerHTML = rows.map((b) => {
+        const excessCls = b.headway_excess_min >= 8 ? "badge-red" : b.headway_excess_min >= 3 ? "badge-amber" : "badge-green";
+        return `
+          <tr>
+            <td><span class="badge badge-blue">${escapeHtml(b.operator)}</span></td>
+            <td><strong>${escapeHtml(b.route)}</strong></td>
+            <td>${escapeHtml(b.direction)}</td>
+            <td><code>${escapeHtml(b.corridor_link_id)}</code></td>
+            <td>${b.scheduled_headway_min.toFixed(1)}</td>
+            <td><strong>${b.avg_headway_min.toFixed(1)}</strong></td>
+            <td><span class="badge ${excessCls}">+${b.headway_excess_min.toFixed(1)}m</span></td>
+            <td>${b.bunching_pct.toFixed(1)}%</td>
+            <td>${b.service_gap_pct.toFixed(1)}%</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderSimulator() {
+      const sig = document.getElementById("sim-signal").value;
+      const rain = Number(document.getElementById("sim-rain").value);
+      const hour = Number(document.getElementById("sim-hour").value);
+      const inc = document.getElementById("sim-incident").value;
+      const preset = SIM_PRESETS[sig];
+
+      document.getElementById("sim-rain-val").textContent = String(rain);
+      document.getElementById("sim-hour-val").textContent = `${String(hour).padStart(2, "0")}:00`;
+      document.getElementById("sim-advisory").textContent = state.lang === "tc" ? preset.advisoryTc : preset.advisoryEn;
+
+      const isPeak = (hour >= 7 && hour <= 9) || (hour >= 17 && hour <= 19);
+      const peakMult = isPeak ? 1.28 : 1.0;
+      const rainFactor = rain / 45.0;
+      const incExtra = inc !== "NONE" ? 18 : 0;
+
+      const etaBuffer = Math.round((preset.baseBuffer * 0.55 + rainFactor * 26 + incExtra) * peakMult);
+      const recoveryMin = Math.min(240, Math.round((preset.baseRec + rain * 0.42 + (inc !== "NONE" ? 28 : 0)) * (isPeak ? 1.18 : 1.0)));
+      const bunchPct = Math.min(68, Math.round(6 + rain * 0.34 + preset.tier * 4.5 + (isPeak ? 8 : 0)));
+      const simRes = Math.max(12, Math.min(99, Math.round(100 - etaBuffer * 0.62 - preset.tier * 4.2)));
+
+      document.getElementById("sim-res").textContent = `${simRes} / 100`;
+      document.getElementById("sim-eta").textContent = `+${etaBuffer}%`;
+      document.getElementById("sim-rec").textContent = `${recoveryMin} min`;
+      document.getElementById("sim-bunch").textContent = `${bunchPct}%`;
+
+      const badge = document.getElementById("sim-risk-badge");
+      if (etaBuffer >= 60) {
+        badge.className = "badge badge-red";
+        badge.textContent = state.lang === "tc" ? "高延誤風險 (HIGH SLA RISK)" : "HIGH SLA BREACH RISK";
+      } else if (etaBuffer >= 28) {
+        badge.className = "badge badge-amber";
+        badge.textContent = state.lang === "tc" ? "中度風險 (ELEVATED RISK)" : "ELEVATED SLA RISK";
+      } else {
+        badge.className = "badge badge-green";
+        badge.textContent = state.lang === "tc" ? "低風險 (LOW RISK)" : "LOW SLA RISK";
+      }
+
+      const simCorridors = CORRIDORS.map((c) => {
+        const directHit = inc === c.id ? 0.38 : 0;
+        const spillover = inc !== "NONE" && inc !== c.id ? 0.09 : 0;
+        const disruptionPct = Math.min(130, Math.round((rainFactor * 34 * c.sens + preset.tier * 6 + (directHit + spillover) * 100) * peakMult));
+        return { ...c, disruptionPct };
+      }).sort((a, b) => b.disruptionPct - a.disruptionPct);
+
+      const maxDis = Math.max(20, ...simCorridors.map((c) => c.disruptionPct));
+      document.getElementById("sim-corridor-bars").innerHTML = simCorridors.map((c) => {
+        const pct = (c.disruptionPct / maxDis) * 100;
+        const color = c.disruptionPct >= 55 ? "#ef4444" : c.disruptionPct >= 28 ? "#f59e0b" : "#38bdf8";
+        return `
+          <div class="bar-row" style="grid-template-columns:230px 1fr 64px">
+            <span>${escapeHtml(c.name)}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${color}"></div></div>
+            <span style="text-align:right;font-weight:700">+${c.disruptionPct}%</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderIncidentsAndPartitions() {
+      const q = (document.getElementById("incident-search").value || "").trim().toLowerCase();
+      const list = state.data.incidents.filter((i) => !q || `${i.message} ${i.reference_date}`.toLowerCase().includes(q));
+      const container = document.getElementById("incidents-list");
+      container.innerHTML = list.length
+        ? list.map((i) => `
+          <div class="incident-card">
+            <div class="incident-meta">
+              <span>ID #${escapeHtml(i.msg_id)}</span>
+              <span>${escapeHtml(i.reference_date)}</span>
+            </div>
+            <div class="incident-msg">${escapeHtml(i.message)}</div>
+          </div>
+        `).join("")
+        : `<p style="color:var(--muted);font-size:0.85rem">No matching incidents in latest snapshot.</p>`;
+
+      document.getElementById("partitions-tbody").innerHTML = state.data.history_partitions.slice().reverse().map((p) => `
+        <tr>
+          <td><code>dt=${escapeHtml(p.date)}</code></td>
+          <td>${p.traffic_rows.toLocaleString()}</td>
+          <td>${p.bus_rows.toLocaleString()}</td>
+          <td>${p.weather_rows.toLocaleString()}</td>
+          <td>${p.incident_rows.toLocaleString()}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAll() {
+      if (!state.data) return;
+      renderKpis();
+      renderMap();
+      renderDistrictTable();
+      renderTelemetry();
+      renderSimulator();
+      renderIncidentsAndPartitions();
+    }
+
+    async function loadData() {
+      const badge = document.getElementById("snapshot-badge");
+      badge.textContent = state.lang === "tc" ? "正在載入實時快照..." : "Loading latest snapshot...";
+      try {
+        const res = await fetch(`./data/latest.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        state.data = await res.json();
+        renderAll();
+      } catch (err) {
+        badge.textContent = `Load error: ${err.message}`;
+      }
+    }
+
+    // Event wiring
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove("hidden");
+      });
+    });
+
+    document.querySelectorAll("#map-metric-group .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#map-metric-group .seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.metric = btn.dataset.metric;
+        if (state.data) renderMap();
+      });
+    });
+
+    document.getElementById("region-filter").addEventListener("change", (e) => {
+      state.region = e.target.value;
+      if (state.data) renderDistrictTable();
+    });
+
+    document.getElementById("bus-search").addEventListener("input", () => {
+      if (state.data) renderBusTable();
+    });
+
+    document.getElementById("incident-search").addEventListener("input", () => {
+      if (state.data) renderIncidentsAndPartitions();
+    });
+
+    document.getElementById("sim-signal").addEventListener("change", (e) => {
+      const preset = SIM_PRESETS[e.target.value];
+      if (preset) document.getElementById("sim-rain").value = String(preset.rain);
+      renderSimulator();
+    });
+    document.getElementById("sim-rain").addEventListener("input", renderSimulator);
+    document.getElementById("sim-hour").addEventListener("input", renderSimulator);
+    document.getElementById("sim-incident").addEventListener("change", renderSimulator);
+
+    document.getElementById("lang-btn").addEventListener("click", () => {
+      state.lang = state.lang === "en" ? "tc" : "en";
+      applyI18n();
+    });
+
+    document.getElementById("refresh-btn").addEventListener("click", loadData);
+
+    applyI18n();
+    loadData();
+  </script>
+</body>
+</html>

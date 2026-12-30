@@ -40,6 +40,7 @@ jobs:
       - name: Poll live DATA.GOV.HK & HKO feeds
         run: |
           hk-resilience ingest --source all
+          hk-resilience export-pages
 
       - name: Refresh DuckDB Gold warehouse & Power BI exports
         if: ${{ inputs.run_transform != 'false' }}
@@ -52,10 +53,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw/dt=*
+          git add data/raw/dt=* docs/data/latest.json
           if git diff --cached --quiet; then
             echo "No new snapshot rows to commit."
           else
-            git commit -m "chore(ingest): append live HK transit & weather snapshot [skip ci]"
+            git commit -m "chore(ingest): append live HK transit & weather snapshot"
             git push
           fi
