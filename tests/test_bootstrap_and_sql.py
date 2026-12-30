@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import shutil
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -15,7 +17,11 @@ from hk_resilience.warehouse.analytics_fallback import (
     compute_disruption_ratio,
     compute_recovery_events_python,
 )
-from hk_resilience.warehouse.duckdb_runner import build_warehouse, export_powerbi_star_schema
+from hk_resilience.warehouse.duckdb_runner import (
+    _load_raw_csvs,
+    build_warehouse,
+    export_powerbi_star_schema,
+)
 
 HAS_DUCKDB = importlib.util.find_spec("duckdb") is not None
 
@@ -94,6 +100,28 @@ def test_sql_layer_files_exist_and_contain_required_constructs() -> None:
     assert "pbi_fact_traffic_resilience" in pbi
 
 
+def test_load_raw_csvs_disables_hive_partitioning(tmp_path: Path) -> None:
+    live_dir = tmp_path / "dt=2026-12-29"
+    live_dir.mkdir(parents=True)
+    csv_path = live_dir / "traffic_snapshots.csv"
+    csv_path.write_text("snapshot_ts_hkt,link_id\n", encoding="utf-8")
+
+    executed: list[tuple[str, list[Any] | None]] = []
+
+    class _FakeConn:
+        def execute(self, sql: str, params: list[Any] | None = None) -> None:
+            executed.append((sql, params))
+
+    _load_raw_csvs(_FakeConn(), tmp_path)
+
+    inserts = [(sql, params) for sql, params in executed if sql.startswith("INSERT INTO")]
+    assert len(inserts) == 1
+    sql, params = inserts[0]
+    assert "INSERT INTO bronze_traffic_snapshots BY NAME" in sql
+    assert "hive_partitioning=false" in sql
+    assert params == [str(csv_path)]
+
+
 @pytest.mark.requires_duckdb
 @pytest.mark.skipif(not HAS_DUCKDB, reason="duckdb not installed in offline sandbox")
 def test_duckdb_warehouse_end_to_end(tmp_path: Path) -> None:
@@ -109,6 +137,13 @@ def test_duckdb_warehouse_end_to_end(tmp_path: Path) -> None:
                 target.write_bytes(src_file.read_bytes())
 
     run_bootstrap_ingestion(days=8, project_root=tmp_path, seed=7)
+
+    # Simulate a live Hive-named partition (dt=YYYY-MM-DD) alongside bootstrap
+    live_part = tmp_path / "data" / "raw" / "dt=2026-12-29"
+    live_part.mkdir(parents=True, exist_ok=True)
+    for csv_file in (tmp_path / "data" / "raw" / "bootstrap").glob("*.csv"):
+        shutil.copy2(csv_file, live_part / csv_file.name)
+
     summary = build_warehouse(project_root=tmp_path)
     assert summary.traffic_silver_rows > 10000
     assert summary.recovery_event_rows > 50

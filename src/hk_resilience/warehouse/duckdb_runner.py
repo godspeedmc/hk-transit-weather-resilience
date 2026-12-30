@@ -112,7 +112,8 @@ def _load_raw_csvs(conn: Any, raw_root: Path) -> None:
         csv_paths = sorted(raw_root.glob(f"*/{filename}"))
         for csv_path in csv_paths:
             conn.execute(
-                f"INSERT INTO {table_name} SELECT * FROM read_csv_auto(?, header=true, union_by_name=true)",
+                f"INSERT INTO {table_name} BY NAME "
+                "SELECT * FROM read_csv_auto(?, header=true, hive_partitioning=false)",
                 [str(csv_path)],
             )
 
