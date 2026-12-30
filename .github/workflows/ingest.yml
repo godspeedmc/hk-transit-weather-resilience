@@ -44,6 +44,7 @@ jobs:
       - name: Refresh DuckDB Gold warehouse & Power BI exports
         if: ${{ inputs.run_transform != 'false' }}
         run: |
+          hk-resilience bootstrap --days 8
           hk-resilience transform
           hk-resilience export-pbi
 
