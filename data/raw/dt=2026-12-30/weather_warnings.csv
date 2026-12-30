@@ -1,0 +1,2 @@
+snapshot_ts_hkt,rainstorm_code,tc_signal_code,thunderstorm_active,landslip_active,nt_flooding_active,weather_severity_tier,active_warning_codes,data_source
+2026-12-30T11:27:08.668139+08:00,NONE,NONE,False,False,False,0,NONE,live
