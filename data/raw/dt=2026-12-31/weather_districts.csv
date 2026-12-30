@@ -1,0 +1,19 @@
+snapshot_ts_hkt,district_code,district_name_en,rainfall_mm_hr,rainfall_min_mm_hr,temperature_c,humidity_pct,rainstorm_code,tc_signal_code,thunderstorm_active,weather_severity_tier,data_source
+2026-12-31T02:02:00+08:00,CW,Central and Western,0.0,0.0,20.0,89.0,NONE,NONE,False,0,live
+2026-12-31T02:02:00+08:00,WC,Wan Chai,0.0,0.0,20.0,89.0,NONE,NONE,False,0,live
+2026-12-31T02:02:00+08:00,EA,Eastern,0.0,0.0,20.0,89.0,NONE,NONE,False,0,live
+2026-12-31T02:02:00+08:00,SO,Southern,0.0,0.0,20.0,89.0,NONE,NONE,False,0,live
+2026-12-31T02:02:00+08:00,YTM,Yau Tsim Mong,0.0,0.0,20.0,89.0,NONE,NONE,False,0,live
+2026-12-31T02:02:00+08:00,SSP,Sham Shui Po,0.0,0.0,20.0,89.0,NONE,NONE,False,0,live
+2026-12-31T02:02:00+08:00,KC,Kowloon City,0.0,0.0,19.0,89.0,NONE,NONE,False,0,live
+2026-12-31T02:02:00+08:00,WTS,Wong Tai Sin,0.0,0.0,19.0,89.0,NONE,NONE,False,0,live
+2026-12-31T02:02:00+08:00,KT,Kwun Tong,0.0,0.0,19.0,89.0,NONE,NONE,False,0,live
+2026-12-31T02:02:00+08:00,KWT,Kwai Tsing,0.0,0.0,20.0,89.0,NONE,NONE,False,0,live
+2026-12-31T02:02:00+08:00,TW,Tsuen Wan,0.0,0.0,20.0,89.0,NONE,NONE,False,0,live
+2026-12-31T02:02:00+08:00,TM,Tuen Mun,0.0,0.0,21.0,89.0,NONE,NONE,False,0,live
+2026-12-31T02:02:00+08:00,YL,Yuen Long,0.0,0.0,20.0,89.0,NONE,NONE,False,0,live
+2026-12-31T02:02:00+08:00,NO,North,0.0,0.0,20.0,89.0,NONE,NONE,False,0,live
+2026-12-31T02:02:00+08:00,TP,Tai Po,0.0,0.0,19.0,89.0,NONE,NONE,False,0,live
+2026-12-31T02:02:00+08:00,ST,Sha Tin,0.0,0.0,19.0,89.0,NONE,NONE,False,0,live
+2026-12-31T02:02:00+08:00,SK,Sai Kung,0.0,0.0,19.0,89.0,NONE,NONE,False,0,live
+2026-12-31T02:02:00+08:00,IS,Islands,0.0,0.0,20.0,89.0,NONE,NONE,False,0,live
